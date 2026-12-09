@@ -3,11 +3,12 @@
 - 서비스 URL: https://jyj0108844-arch.github.io/hwasung-request/
 - 저장소: https://github.com/jyj0108844-arch/hwasung-request (public)
 - 배포 방식: GitHub Pages — Deploy from a branch, `main` /(root)
-- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 531f89fa303ed91ac3a6d42af1e0566a, 26,656 bytes)
+- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes)
 - 최초 배포: 2026-12-09 11:59 KST
-- 집 노트북 사본: `C:\Users\jyj01\Documents\hwasung-request\index.html` (2026-12-09 12:47 동기화)
+- 집 노트북 사본: `C:\Users\jyj01\Documents\hwasung-request\index.html` (2026-12-09 12:57 동기화)
 
 ## 변경 기록
+- 2026-12-09 12:57 KST — '카톡' 표기를 사내 메신저 'B톡'으로 변경(하단 버튼 `B톡/텍스트 복사`, 사용법 3단계 `[B톡/텍스트 복사]`, 4단계 `장비실 B톡방이나 담당자에게`). 페이지 내 '카톡·카카오' 문구 0건 확인. 최종 MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes.
 - 2026-12-09 12:49 KST — 상단 [사용법] 버튼(매니저용 4단계 안내 모달)과 관리자 모드 [관리자 사용법] 토글 추가. 좁은 화면(430px 이하)에서는 상단 버튼 두 개가 둘째 줄로 내려가 날짜칸이 줄지 않는다. 최종 MD5 531f89fa303ed91ac3a6d42af1e0566a, 26,656 bytes.
 - 2026-12-09 11:59 KST — 최초 배포(129개 품목, 성명 저장, 카톡 복사, 관리자 모드).
 
