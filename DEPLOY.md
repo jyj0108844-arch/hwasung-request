@@ -3,12 +3,32 @@
 - 서비스 URL: https://jyj0108844-arch.github.io/hwasung-request/
 - 저장소: https://github.com/jyj0108844-arch/hwasung-request (public)
 - 배포 방식: GitHub Pages — Deploy from a branch, `main` /(root)
-- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes)
+- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 332397c8d80de8b6572ac80a3bb6ccfe, 32,060 bytes)
 - 최초 배포: 2026-12-09 11:59 KST
-- 집 노트북 사본: `C:\Users\jyj01\Documents\hwasung-request\index.html` (2026-12-09 12:57 동기화)
+- 집 노트북 사본: `C:\Users\jyj01\Documents\hwasung-request\index.html` (2026-12-09 13:35 동기화, 32,060 bytes)
+
+## 공용 DB (2026-12-09 13:2x 추가)
+
+관리자 모드에서 고친 품목이 50명 매니저 화면에 바로 반영되도록 Firebase Realtime Database를 붙였다.
+
+- Google 계정: jyj0108844@gmail.com / Firebase 프로젝트: `hwasung-request` (Spark 무료 플랜, 결제수단 등록 없음, Analytics·Gemini 미사용)
+- Realtime Database URL: `https://hwasung-request-default-rtdb.asia-southeast1.firebasedatabase.app`
+  - 리전 **asia-southeast1(싱가포르)** — Realtime Database는 서울 리전 선택지가 없다.
+- 웹 앱 등록: 닉네임 `화성지점 불출요청`, appId `1:281650345235:web:7c59e53122941acba556e6`
+- 보안 규칙(만료 없음, 콘솔 ⚙ 규칙 탭에서 수정):
+  ```json
+  { "rules": { ".read": true, "items": { ".write": true }, "config": { ".write": true } } }
+  ```
+  읽기는 전체 공개(매니저가 로그인 없이 봄), 쓰기는 `items`·`config` 두 경로만 허용. 앱은 관리자 비밀번호를 통과해야만 그 경로에 쓴다. **주의: 루트(`/`)에는 쓰기 권한이 없다 — 앱에서 `ref().update(...)` 같은 루트 다중경로 쓰기를 하면 거부된다. 반드시 `ref().child("items")`처럼 경로 단위로 쓸 것.**
+- DB 구조: `items` = 품목 배열(3탭 → 소분류 → 품목), `config/pw` = 관리자 비밀번호(변경했을 때만 생김, 없으면 코드 기본값 0404)
+- 첫 접속 시 DB가 비어 있으면 앱이 기본 129개 품목을 자동으로 올린다(자동 초기화).
+- 클라이언트 구성: Firebase compat SDK 10.12.2(app/database) CDN 로드. `onValue` 실시간 리스너로 다른 기기 수정이 열려 있는 화면에 바로 반영된다. 인터넷·CDN 문제로 DB에 못 붙으면 localStorage 캐시(키 `hw_items_v1`)와 기본값으로 그대로 동작한다.
+- 관리자 화면 상단에 연결 상태 표시: 초록 `공용 DB 연결됨` / 빨강 `공용 DB 연결 안 됨 — 이 기기에만 저장됩니다`.
+- 무료 한도: 저장 1GB, 다운로드 10GB/월. 페이지 한 번 열 때 약 15KB → 50명이 하루 10번 열어도 월 250MB 수준이라 무료 범위 안.
 
 ## 변경 기록
-- 2026-12-09 12:57 KST — '카톡' 표기를 사내 메신저 'B톡'으로 변경(하단 버튼 `B톡/텍스트 복사`, 사용법 3단계 `[B톡/텍스트 복사]`, 4단계 `장비실 B톡방이나 담당자에게`). 페이지 내 '카톡·카카오' 문구 0건 확인. 최종 MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes.
+- 2026-12-09 13:35 KST — **공용 DB(Firebase Realtime Database) 연결.** 관리자 추가·수정·삭제·소분류 관리·기본값 복원·비밀번호 변경이 DB에 저장되고 `DB에 저장되었습니다` 안내가 뜬다. 다른 기기 수정이 실시간 반영. 관리자 사용법의 "현재 기기에만 저장됩니다" 문구를 공용 DB 안내로 교체. DB 쓰기를 `items` 경로 단위로 분리(루트 다중경로 쓰기는 규칙에 막혀 실패했다). MD5 332397c8d80de8b6572ac80a3bb6ccfe, 32,060 bytes.
+- 2026-12-09 12:57 KST — '카톡' 표기를 사내 메신저 'B톡'으로 변경(하단 버튼 `B톡/텍스트 복사`, 사용법 3단계 `[B톡/텍스트 복사]`, 4단계 `장비실 B톡방이나 담당자에게`). 페이지 내 '카톡·카카오' 문구 0건 확인. MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes.
 - 2026-12-09 12:49 KST — 상단 [사용법] 버튼(매니저용 4단계 안내 모달)과 관리자 모드 [관리자 사용법] 토글 추가. 좁은 화면(430px 이하)에서는 상단 버튼 두 개가 둘째 줄로 내려가 날짜칸이 줄지 않는다. 최종 MD5 531f89fa303ed91ac3a6d42af1e0566a, 26,656 bytes.
 - 2026-12-09 11:59 KST — 최초 배포(129개 품목, 성명 저장, 카톡 복사, 관리자 모드).
 
@@ -23,4 +43,4 @@
 - 사용자 GitHub 계정 2FA는 SMS 방식이라 웹 로그인 때 문자 코드가 필요했다.
 
 ## 참고
-- 앱 관리자 기본 비밀번호가 소스에 `0404`로 하드코딩되어 있어, 공개 페이지 소스를 보면 누구나 관리자 모드를 열 수 있다. 필요하면 배포 전에 바꾸는 것이 좋다.
+- 앱 관리자 기본 비밀번호가 소스에 `0404`로 하드코딩되어 있어, 공개 페이지 소스를 보면 누구나 관리자 모드를 열 수 있다. DB도 규칙상 쓰기가 열려 있으니, 필요하면 배포 전에 비밀번호를 바꾸고 규칙을 더 조이는 것이 좋다.
