@@ -84,7 +84,17 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 .aitem{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 8px 6px 12px;margin-bottom:6px;min-height:54px}
 .aitem .nm{flex:1;font-size:15px;overflow-wrap:anywhere}
 .aitem input{flex:1;min-width:0}
-.aitem .btn{min-height:44px;min-width:56px;font-size:13px}
+.aitem .btn{min-height:44px;min-width:56px;font-size:13px;white-space:nowrap}
+.aitem .mv{display:flex;gap:4px;flex:0 0 auto}
+.aitem .mv button{width:38px;height:44px;border:1px solid #c5ccd8;border-radius:9px;background:#f8fafc;font-size:15px;line-height:1;color:#0e2a4e;cursor:pointer;padding:0}
+.aitem .mv button:active:not(:disabled){background:#dbe4f5}
+.aitem .mv button:disabled{opacity:.28;cursor:default;background:#f8fafc}
+@media (max-width:400px){
+  .aitem{gap:4px;padding-left:10px;padding-right:6px}
+  .aitem .nm{font-size:14px}
+  .aitem .mv button{width:33px;font-size:14px}
+  .aitem .btn{min-width:0;font-size:12px;padding:0 6px}
+}
 #admin textarea{width:100%;height:90px;border:1px solid #c5ccd8;border-radius:10px;padding:8px;font-size:13px;margin-top:6px}
 #help{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:85;display:none;align-items:center;justify-content:center;padding:16px}
 #help.show{display:flex}
@@ -160,6 +170,7 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
     <b>관리자 사용법</b>
     <ol>
       <li>탭과 소분류를 고른 뒤 품목을 <b>[이름 수정]</b>·<b>[삭제]</b>하거나, <b>[새 품목 추가]</b>로 품목을 넣을 수 있습니다.</li>
+      <li>품목 줄의 <b>▲</b>/<b>▼</b> 버튼으로 목록 순서를 바꿀 수 있습니다. 바꾼 순서는 매니저 화면 목록에도 그대로 반영됩니다.</li>
       <li>상단 <b>[새 소분류]</b>·<b>[소분류 이름수정]</b>·<b>[소분류 삭제]</b> 버튼으로 소분류를 관리합니다.</li>
       <li><b>[비밀번호 변경]</b>으로 관리자 비밀번호를 바꿀 수 있습니다. (기본 비밀번호: 0404)</li>
       <li><b>[기본값으로 복원]</b>을 누르면 처음 129개 품목으로 되돌아갑니다.</li>
@@ -429,6 +440,12 @@ function renderAdmin(){
   g.i.forEach(function(it,ii){
     var row=document.createElement("div");row.className="aitem";
     var nm=document.createElement("div");nm.className="nm";nm.textContent=it.n;
+    var mv=document.createElement("div");mv.className="mv";
+    var up=document.createElement("button");up.type="button";up.textContent="▲";up.setAttribute("aria-label",it.n+" 위로 이동");up.title="위로 이동";up.disabled=(ii===0);
+    var dn=document.createElement("button");dn.type="button";dn.textContent="▼";dn.setAttribute("aria-label",it.n+" 아래로 이동");dn.title="아래로 이동";dn.disabled=(ii===g.i.length-1);
+    up.onclick=function(){moveItem(g,ii,-1)};
+    dn.onclick=function(){moveItem(g,ii,1)};
+    mv.appendChild(up);mv.appendChild(dn);
     var e=document.createElement("button");e.type="button";e.className="btn b2";e.textContent="이름 수정";
     var d=document.createElement("button");d.type="button";d.className="btn b4";d.textContent="삭제";
     e.onclick=function(){
@@ -447,8 +464,17 @@ function renderAdmin(){
       if(!window.confirm("'"+it.n+"' 품목을 삭제할까요?"))return;
       g.i.splice(ii,1);delete qty[it.id];save("삭제되었습니다");
     };
-    row.appendChild(nm);row.appendChild(e);row.appendChild(d);list.appendChild(row);
+    row.appendChild(nm);row.appendChild(mv);row.appendChild(e);row.appendChild(d);list.appendChild(row);
   });
+}
+function moveItem(g,ii,dir){
+  if(!g)return;
+  var j=ii+dir;
+  if(j<0||j>=g.i.length)return;
+  var ad=$("admin"),y=ad?ad.scrollTop:0;
+  var a=g.i[ii];g.i[ii]=g.i[j];g.i[j]=a;
+  save(dir<0?"순서를 위로 옮겼습니다":"순서를 아래로 옮겼습니다");
+  if(ad){ad.scrollTop=y;requestAnimationFrame(function(){ad.scrollTop=y})}
 }
 function addItem(){
   var g=curG();if(!g)return;
