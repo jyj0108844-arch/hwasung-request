@@ -3,8 +3,13 @@
 - 서비스 URL: https://jyj0108844-arch.github.io/hwasung-request/
 - 저장소: https://github.com/jyj0108844-arch/hwasung-request (public)
 - 배포 방식: GitHub Pages — Deploy from a branch, `main` /(root)
-- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 9aa1708efe9581fc49a0da0a65cf04d9, 22,479 bytes)
+- 원본: `downloads/화성지점-불출요청.html` → 이 폴더의 `index.html` (MD5 6f9534e345b9d3e7855431a7cd6de7d8, 26,443 bytes)
 - 최초 배포: 2026-12-09 11:59 KST
+- 집 노트북 사본: `C:\Users\jyj01\Documents\hwasung-request\index.html` (2026-12-09 12:47 동기화)
+
+## 변경 기록
+- 2026-12-09 12:46 KST — 상단 [사용법] 버튼(매니저용 4단계 안내 모달)과 관리자 모드 [관리자 사용법] 토글 추가. 이후 MD5 6f9534e345b9d3e7855431a7cd6de7d8, 26,443 bytes.
+- 2026-12-09 11:59 KST — 최초 배포(129개 품목, 성명 저장, 카톡 복사, 관리자 모드).
 
 ## 업데이트 방법
 1. `downloads/화성지점-불출요청.html`을 고친 뒤 `work/hwasung-request-repo/index.html`로 복사
