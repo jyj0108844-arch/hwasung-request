@@ -26,7 +26,15 @@
 - 관리자 화면 상단에 연결 상태 표시: 초록 `공용 DB 연결됨` / 빨강 `공용 DB 연결 안 됨 — 이 기기에만 저장됩니다`.
 - 무료 한도: 저장 1GB, 다운로드 10GB/월. 페이지 한 번 열 때 약 15KB → 50명이 하루 10번 열어도 월 250MB 수준이라 무료 범위 안.
 
+## SNS·메신저 미리보기(OG) 카드
+- `og-image.png` (1200×630, PNG, 150,365 bytes) — 제목 `화성지점 장비·자재 불출요청` / 부제 `CA 기간계 장비 · 일반 장비 · 자재 모바일 요청서` / 배지 `홈앤서비스 화성지점 · B톡 간편 제출`. 네이비·블루 톤 카드 이미지.
+- `index.html` `<head>`에 `og:type·og:site_name·og:title·og:description·og:url·og:image(+type/width/height/alt/locale)`과 `twitter:card(summary_large_image)` 계열, `description`, `theme-color` 추가. 앱 기능(Firebase DB·관리자 `0404`·B톡·사용법)은 손대지 않았다.
+- 이미지는 HTML/CSS가 아니라 PIL(Noto Sans KR 가변폰트, Black/Bold/Medium)로 2배 해상도 렌더 후 LANCZOS 축소. 재생성 스크립트: `work/og-render/render.py`(+`fonts/NotoSansKR.ttf`).
+- 라이브 확인: `https://jyj0108844-arch.github.io/hwasung-request/og-image.png` → HTTP 200, `content-type: image/png`, 153,865 bytes. 페이지 HTML에도 태그 반영 확인.
+- B톡·카카오톡은 미리보기를 캐시하므로, 이미 공유한 링크는 예전처럼 보일 수 있다. 새 링크(뒤에 `?v=2` 등)로 보내면 새 카드가 뜬다.
+
 ## 변경 기록
+- 2026-12-09 14:22 KST — **OG 미리보기 이미지·제목 추가.** `og-image.png` 신규, `<head>`에 og/twitter 메타 태그 추가(제목·설명·1200×630 이미지). 화면·기능 변화 없음. MD5 8173c1814fd422432c11981d40659221, 33,461 bytes.
 - 2026-12-09 13:35 KST — **공용 DB(Firebase Realtime Database) 연결.** 관리자 추가·수정·삭제·소분류 관리·기본값 복원·비밀번호 변경이 DB에 저장되고 `DB에 저장되었습니다` 안내가 뜬다. 다른 기기 수정이 실시간 반영. 관리자 사용법의 "현재 기기에만 저장됩니다" 문구를 공용 DB 안내로 교체. DB 쓰기를 `items` 경로 단위로 분리(루트 다중경로 쓰기는 규칙에 막혀 실패했다). MD5 332397c8d80de8b6572ac80a3bb6ccfe, 32,060 bytes.
 - 2026-12-09 12:57 KST — '카톡' 표기를 사내 메신저 'B톡'으로 변경(하단 버튼 `B톡/텍스트 복사`, 사용법 3단계 `[B톡/텍스트 복사]`, 4단계 `장비실 B톡방이나 담당자에게`). 페이지 내 '카톡·카카오' 문구 0건 확인. MD5 b83a87cff7639af0b6719bf7dde5402a, 26,650 bytes.
 - 2026-12-09 12:49 KST — 상단 [사용법] 버튼(매니저용 4단계 안내 모달)과 관리자 모드 [관리자 사용법] 토글 추가. 좁은 화면(430px 이하)에서는 상단 버튼 두 개가 둘째 줄로 내려가 날짜칸이 줄지 않는다. 최종 MD5 531f89fa303ed91ac3a6d42af1e0566a, 26,656 bytes.
