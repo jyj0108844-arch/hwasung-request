@@ -228,13 +228,16 @@ function setDbState(s){
 }
 function pushDB(msg){
   if(!DB.ready){toast(msg+" (기기에만 저장)");setDbState("off");return}
-  var o={items:ITEMS};
-  try{o["meta/updatedAt"]=DB.ts?DB.ts():Date.now()}catch(e){o["meta/updatedAt"]=Date.now()}
   setDbState(DB.online?"saving":"off");
-  var p=DB.ref.update(o);
+  var p=DB.ref.child("items").set(ITEMS);
   if(!DB.online)toast(msg+" — 인터넷이 연결되면 자동으로 저장됩니다");
-  p.then(function(){if(DB.online)toast(msg+" — DB에 저장되었습니다")},function(){toast(msg+" (기기에만 저장 — DB 저장 실패)");setDbState("off")});
+  p.then(function(){
+    DB.lastSaved=nowLabel();toast(msg+" — DB에 저장되었습니다");setDbState("ok");
+  },function(){
+    toast(msg+" (기기에만 저장 — DB 저장 실패)");setDbState("off");
+  });
 }
+function nowLabel(){var d=new Date();return (d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function save(msg){
   msg=msg||"저장되었습니다";
   flushPending();
@@ -291,12 +294,6 @@ function initDB(){
     DB.online=!!s.val();
     if(DB.online)setDbState(DB.gotData?"ok":"try");else setDbState("off");
   });
-  DB.ref.child("meta/updatedAt").on("value",function(s){
-    var v=s.val();if(!v)return;
-    var d=new Date(v);
-    DB.lastSaved=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
-    if(DB.online&&DB.gotData)setDbState("ok");
-  });
   DB.ref.child("config/pw").on("value",function(s){
     var v=s.val();if(typeof v==="string"&&v){PW_MEM=v;LS.set(PWKEY,v)}
   });
@@ -304,10 +301,8 @@ function initDB(){
     var v=s.val();
     if(v){DB.gotData=true;applyRemote(v);if(DB.online)setDbState("ok")}
     else{
-      var o={items:conv(DATA)};
-      try{o["meta/updatedAt"]=DB.ts?DB.ts():Date.now()}catch(e){o["meta/updatedAt"]=Date.now()}
-      if(!PW_MEM&&!LS.get(PWKEY,""))o["config/pw"]="0404";
-      DB.ref.update(o).then(function(){setDbState("ok")},function(){setDbState("off")});
+      if(!PW_MEM&&!LS.get(PWKEY,""))DB.ref.child("config/pw").set("0404");
+      DB.ref.child("items").set(conv(DATA)).then(function(){setDbState("ok")},function(){setDbState("off")});
     }
   },function(){setDbState("off")});
 }
