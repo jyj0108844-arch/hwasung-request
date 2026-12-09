@@ -86,6 +86,10 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 #aHelpBox ol{margin:0 0 8px;padding-left:18px}
 #aHelpBox li{margin-bottom:5px}
 #aHelpBox .warn{color:#b42318;font-weight:700}
+#dbState{font-size:12px;line-height:1.45;border-radius:10px;padding:9px 11px;margin-bottom:10px;background:#f2f4f7;color:#667085;border:1px solid #d9dee6;word-break:keep-all}
+#dbState.ok{background:#ecfdf3;border-color:#abefc6;color:#067647}
+#dbState.saving,#dbState.try{background:#f0f6ff;border-color:#cfe0ff;color:#1d4ed8}
+#dbState.off{background:#fef3f2;border-color:#fecdca;color:#b42318}
 </style>
 </head>
 <body>
@@ -143,8 +147,9 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
       <li><b>[비밀번호 변경]</b>으로 관리자 비밀번호를 바꿀 수 있습니다. (기본 비밀번호: 0404)</li>
       <li><b>[기본값으로 복원]</b>을 누르면 처음 129개 품목으로 되돌아갑니다.</li>
     </ol>
-    <div><span class="warn">주의</span> — 관리자 모드에서 바꾼 품목은 지금 쓰는 기기(브라우저)에만 저장됩니다. 50명 전원에게 한 번에 반영하려면 설정 JSON 내보내기로 공유하거나 웹 배포본을 업데이트해야 합니다.</div>
+    <div><span class="warn">공용 DB 저장</span> — 수정 내용은 공용 DB에 저장되어 모든 매니저 화면에 바로 반영됩니다. 아래 초록색 안내가 보이면 정상 연결된 상태입니다. 인터넷이 끊기면 이 기기에만 저장되고, 연결되면 다시 올라갑니다.</div>
   </div>
+  <div id="dbState">공용 DB 연결 중…</div>
   <div class="atabs" id="aTabs"></div>
   <select id="aGrp" aria-label="소분류"></select>
   <div class="flex">
@@ -163,6 +168,8 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 </div>
 <div id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
 "use strict";
@@ -187,6 +194,9 @@ var DATA=[
 var $=function(id){return document.getElementById(id)};
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 var KEY="hw_items_v1",PWKEY="hw_admin_pw";
+var FB_CFG={apiKey:"AIzaSyAvvfIHuw0gk0oSixuEE-2QRSo5FX4duEA",authDomain:"hwasung-request.firebaseapp.com",databaseURL:"https://hwasung-request-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"hwasung-request",storageBucket:"hwasung-request.firebasestorage.app",messagingSenderId:"281650345235",appId:"1:281650345235:web:7c59e53122941acba556e6"};
+var DB={ready:false,online:false,ref:null,ts:null,lastSaved:"",gotData:false};
+var PW_MEM=null,editing=false,pendingRemote=null;
 var qty={}; // id -> number
 var els={}; // id -> {row,inp}
 var tabBtns=[],panels=[];
@@ -204,11 +214,107 @@ function load(){
   if(raw){try{var a=JSON.parse(raw);if(valid(a))return a}catch(e){}}
   return conv(DATA);
 }
-function save(){LS.set(KEY,JSON.stringify(ITEMS));renderApp();if($("admin").classList.contains("show"))renderAdmin()}
+function flushPending(){
+  if(editing||!pendingRemote)return false;
+  ITEMS=pendingRemote;pendingRemote=null;LS.set(KEY,JSON.stringify(ITEMS));return true;
+}
+function setDbState(s){
+  var el=$("dbState");if(!el)return;
+  el.className=s;
+  if(s==="ok"){el.textContent="공용 DB 연결됨 — 수정 내용이 모든 매니저 화면에 바로 반영됩니다"+(DB.lastSaved?" (마지막 저장 "+DB.lastSaved+")":"")}
+  else if(s==="saving"){el.textContent="공용 DB에 저장 중…"}
+  else if(s==="try"){el.textContent="공용 DB 연결 중…"}
+  else{el.textContent="공용 DB 연결 안 됨 — 이 기기에만 저장됩니다 (인터넷 연결 확인)"}
+}
+function pushDB(msg){
+  if(!DB.ready){toast(msg+" (기기에만 저장)");setDbState("off");return}
+  var o={items:ITEMS};
+  try{o["meta/updatedAt"]=DB.ts?DB.ts():Date.now()}catch(e){o["meta/updatedAt"]=Date.now()}
+  setDbState(DB.online?"saving":"off");
+  var p=DB.ref.update(o);
+  if(!DB.online)toast(msg+" — 인터넷이 연결되면 자동으로 저장됩니다");
+  p.then(function(){if(DB.online)toast(msg+" — DB에 저장되었습니다")},function(){toast(msg+" (기기에만 저장 — DB 저장 실패)");setDbState("off")});
+}
+function save(msg){
+  msg=msg||"저장되었습니다";
+  flushPending();
+  LS.set(KEY,JSON.stringify(ITEMS));
+  renderApp();
+  if($("admin").classList.contains("show"))renderAdmin();
+  pushDB(msg);
+}
+function applyRemote(val){
+  var a=normRemote(val);
+  if(!a)return;
+  var s=JSON.stringify(a);
+  if(s===JSON.stringify(ITEMS))return;
+  if(editing){pendingRemote=a;return}
+  ITEMS=a;LS.set(KEY,s);renderApp();
+  if($("admin").classList.contains("show"))renderAdmin();
+  else toast("다른 곳에서 수정된 내용을 불러왔습니다");
+}
+function normRemote(a){
+  if(!Array.isArray(a))return null;
+  var out=[],seen={};
+  a.forEach(function(t,ti){
+    if(!t||typeof t.t!=="string")return;
+    var gs=[],src=[];
+    if(Array.isArray(t.g))src=t.g;
+    else if(t.g&&typeof t.g==="object"){Object.keys(t.g).map(Number).filter(function(k){return !isNaN(k)}).sort(function(x,y){return x-y}).forEach(function(k){src.push(t.g[k])})}
+    src.forEach(function(g,gi){
+      if(!g)return;
+      var nm=(typeof g.n==="string"&&g.n)?g.n:"소분류";
+      var list=[];
+      if(Array.isArray(g.i))list=g.i;
+      else if(g.i&&typeof g.i==="object"){Object.keys(g.i).map(Number).filter(function(k){return !isNaN(k)}).sort(function(x,y){return x-y}).forEach(function(k){list.push(g.i[k])})}
+      var its=[];
+      list.forEach(function(x,k){
+        if(!x||typeof x.n!=="string")return;
+        var id=(typeof x.id==="string"&&x.id&&!seen[x.id])?x.id:"n"+ti+"g"+gi+"i"+k+Math.random().toString(36).slice(2,5);
+        seen[id]=1;its.push({id:id,n:x.n});
+      });
+      gs.push({n:nm,i:its});
+    });
+    out.push({t:t.t,g:gs});
+  });
+  return out.length?out:null;
+}
+function initDB(){
+  if(typeof firebase==="undefined"||!firebase.initializeApp){setDbState("off");return}
+  try{
+    if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CFG);
+    DB.ts=firebase.database.ServerValue.TIMESTAMP;
+    DB.ref=firebase.database().ref();
+    DB.ready=true;setDbState("try");
+  }catch(e){DB.ready=false;setDbState("off");return}
+  DB.ref.child(".info/connected").on("value",function(s){
+    DB.online=!!s.val();
+    if(DB.online)setDbState(DB.gotData?"ok":"try");else setDbState("off");
+  });
+  DB.ref.child("meta/updatedAt").on("value",function(s){
+    var v=s.val();if(!v)return;
+    var d=new Date(v);
+    DB.lastSaved=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+    if(DB.online&&DB.gotData)setDbState("ok");
+  });
+  DB.ref.child("config/pw").on("value",function(s){
+    var v=s.val();if(typeof v==="string"&&v){PW_MEM=v;LS.set(PWKEY,v)}
+  });
+  DB.ref.child("items").on("value",function(s){
+    var v=s.val();
+    if(v){DB.gotData=true;applyRemote(v);if(DB.online)setDbState("ok")}
+    else{
+      var o={items:conv(DATA)};
+      try{o["meta/updatedAt"]=DB.ts?DB.ts():Date.now()}catch(e){o["meta/updatedAt"]=Date.now()}
+      if(!PW_MEM&&!LS.get(PWKEY,""))o["config/pw"]="0404";
+      DB.ref.update(o).then(function(){setDbState("ok")},function(){setDbState("off")});
+    }
+  },function(){setDbState("off")});
+}
 function newId(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function todayStr(){var d=new Date();var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._h);toast._h=setTimeout(function(){t.classList.remove("show")},2000)}
-function getPw(){return LS.get(PWKEY,"")||"0404"}
+function getPw(){return PW_MEM||LS.get(PWKEY,"")||"0404"}
 
 function renderApp(){
   var tabs=$("tabs"),pan=$("panels");
@@ -292,6 +398,7 @@ function checkPw(){
 }
 function curG(){var t=ITEMS[aTab];return t&&t.g[aGrp]}
 function renderAdmin(){
+  if(flushPending())renderApp();
   if(aTab>=ITEMS.length)aTab=0;
   var at=$("aTabs");at.innerHTML="";
   ITEMS.forEach(function(tab,ti){
@@ -313,18 +420,20 @@ function renderAdmin(){
     var e=document.createElement("button");e.type="button";e.className="btn b2";e.textContent="이름 수정";
     var d=document.createElement("button");d.type="button";d.className="btn b4";d.textContent="삭제";
     e.onclick=function(){
+      editing=true;
       row.innerHTML="";
       var inp=document.createElement("input");inp.type="text";inp.value=it.n;
       var ok=document.createElement("button");ok.type="button";ok.className="btn b2";ok.textContent="저장";
       var no=document.createElement("button");no.type="button";no.className="btn b1";no.textContent="취소";
-      function commit(){var v=inp.value.trim();if(!v){toast("이름을 입력하세요");return}it.n=v;save();toast("수정되었습니다")}
-      ok.onclick=commit;no.onclick=renderAdmin;
+      function commit(){var v=inp.value.trim();if(!v){toast("이름을 입력하세요");return}it.n=v;editing=false;save("수정되었습니다")}
+      function cancel(){editing=false;pendingRemote=null;renderAdmin()}
+      ok.onclick=commit;no.onclick=cancel;
       inp.onkeydown=function(ev){if(ev.key==="Enter")commit()};
       row.appendChild(inp);row.appendChild(ok);row.appendChild(no);inp.focus();inp.select();
     };
     d.onclick=function(){
       if(!window.confirm("'"+it.n+"' 품목을 삭제할까요?"))return;
-      g.i.splice(ii,1);delete qty[it.id];save();toast("삭제되었습니다");
+      g.i.splice(ii,1);delete qty[it.id];save("삭제되었습니다");
     };
     row.appendChild(nm);row.appendChild(e);row.appendChild(d);list.appendChild(row);
   });
@@ -332,22 +441,22 @@ function renderAdmin(){
 function addItem(){
   var g=curG();if(!g)return;
   var v=$("newNm").value.trim();if(!v){toast("이름을 입력하세요");return}
-  g.i.push({id:newId(),n:v});$("newNm").value="";save();toast("추가되었습니다");
+  g.i.push({id:newId(),n:v});$("newNm").value="";save("추가되었습니다");
 }
 function addGroup(){
   var v=window.prompt("새 소분류 이름");if(v===null)return;v=v.trim();if(!v)return;
-  ITEMS[aTab].g.push({n:v,i:[]});aGrp=ITEMS[aTab].g.length-1;save();toast("소분류가 추가되었습니다");
+  ITEMS[aTab].g.push({n:v,i:[]});aGrp=ITEMS[aTab].g.length-1;save("소분류가 추가되었습니다");
 }
 function renGroup(){
   var g=curG();if(!g)return;
   var v=window.prompt("소분류 이름 수정",g.n);if(v===null)return;v=v.trim();if(!v)return;
-  g.n=v;save();toast("수정되었습니다");
+  g.n=v;save("수정되었습니다");
 }
 function delGroup(){
   var g=curG();if(!g)return;
   if(!window.confirm("소분류 '"+g.n+"'와(과) 안의 품목 "+g.i.length+"개를 삭제할까요?"))return;
   g.i.forEach(function(it){delete qty[it.id]});
-  ITEMS[aTab].g.splice(aGrp,1);aGrp=0;save();toast("삭제되었습니다");
+  ITEMS[aTab].g.splice(aGrp,1);aGrp=0;save("삭제되었습니다");
 }
 function changePw(){
   var cur=window.prompt("현재 비밀번호");if(cur===null)return;
@@ -357,11 +466,13 @@ function changePw(){
   if(!/^[0-9]{4,12}$/.test(n)){toast("숫자 4~12자리로 입력하세요");return}
   var n2=window.prompt("새 비밀번호 다시 입력");if(n2===null)return;
   if(n2.trim()!==n){toast("새 비밀번호가 서로 다릅니다");return}
-  LS.set(PWKEY,n);toast("비밀번호가 변경되었습니다");
+  LS.set(PWKEY,n);PW_MEM=n;
+  if(DB.ready){DB.ref.child("config/pw").set(n).then(function(){toast("비밀번호가 변경되었습니다 — DB에 저장되었습니다")},function(){toast("비밀번호가 변경되었습니다 (기기에만 저장 — DB 저장 실패)")})}
+  else toast("비밀번호가 변경되었습니다 (기기에만 저장)");
 }
 function resetAll(){
   if(!window.confirm("모든 품목을 기본값(129개)으로 되돌릴까요? 수정한 내용은 사라집니다."))return;
-  LS.del(KEY);ITEMS=conv(DATA);qty={};aGrp=0;renderApp();renderAdmin();toast("기본값으로 복원되었습니다");
+  ITEMS=conv(DATA);qty={};aGrp=0;editing=false;pendingRemote=null;save("기본값으로 복원되었습니다");
 }
 function expJson(){
   var s=JSON.stringify(ITEMS);$("jsonBox").value=s;
@@ -372,7 +483,7 @@ function impJson(){
   var a;try{a=JSON.parse(s)}catch(e){toast("JSON 형식이 올바르지 않습니다");return}
   if(!valid(a)){toast("설정 형식이 올바르지 않습니다");return}
   if(!window.confirm("가져온 설정으로 품목을 바꿀까요?"))return;
-  ITEMS=a;qty={};aGrp=0;save();toast("가져왔습니다");
+  ITEMS=a;qty={};aGrp=0;save("가져왔습니다");
 }
 
 ITEMS=load();
@@ -402,7 +513,8 @@ $("iAdd").onclick=addItem;
 $("newNm").addEventListener("keydown",function(e){if(e.key==="Enter")addItem()});
 $("pwChg").onclick=changePw;$("aReset").onclick=resetAll;
 $("jExp").onclick=expJson;$("jImp").onclick=impJson;
-window.__hw={DATA:DATA,buildText:buildText};
+initDB();
+window.__hw={DATA:DATA,buildText:buildText,DB:DB};
 })();
 </script>
 </body>
