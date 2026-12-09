@@ -13,7 +13,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 .fld{flex:1;min-width:0;display:flex;flex-direction:column}
 .fld label{font-size:12px;color:#667085;margin-bottom:2px}
 input[type=text],input[type=date],input[type=password]{width:100%;height:44px;border:1px solid #c5ccd8;border-radius:10px;padding:0 10px;font-size:16px;background:#fff;color:#1c2330}
-.admbtn{flex:0 0 64px;height:44px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:#344054;cursor:pointer;padding:0}
+.admbtn{flex:0 0 54px;height:44px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;font-size:13px;font-weight:700;color:#344054;cursor:pointer;padding:0}
+.admbtn.hl{border-color:#1d4ed8;color:#1d4ed8}
 #tabs{display:flex;margin:8px -12px 0;border-top:1px solid #eef0f4}
 .tab{flex:1;min-height:48px;border:0;background:#fff;font-size:14px;font-weight:600;color:#667085;border-bottom:3px solid transparent;padding:4px 2px;cursor:pointer}
 .tab.on{color:#1d4ed8;border-bottom-color:#1d4ed8}
@@ -62,6 +63,23 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 .aitem input{flex:1;min-width:0}
 .aitem .btn{min-height:44px;min-width:56px;font-size:13px}
 #admin textarea{width:100%;height:90px;border:1px solid #c5ccd8;border-radius:10px;padding:8px;font-size:13px;margin-top:6px}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:85;display:none;align-items:center;justify-content:center;padding:16px}
+#help.show{display:flex}
+#help .box{background:#fff;border-radius:14px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px}
+#help h3{margin:0 0 4px;font-size:18px;color:#1c2330}
+#help .sub{margin:0 0 12px;font-size:13px;color:#667085}
+#help ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55;color:#1c2330}
+#help ol li{margin-bottom:10px}
+#help .st{display:block;color:#1d4ed8;font-weight:800;font-size:14px;margin-bottom:1px}
+#help .tip{background:#f0f6ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;font-size:13px;color:#344054;margin-top:12px;line-height:1.5}
+#help .btn{width:100%;margin-top:14px}
+#aHelp{width:100%;margin-bottom:8px}
+#aHelpBox{display:none;background:#f0f6ff;border:1px solid #cfe0ff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#344054;margin-bottom:10px}
+#aHelpBox.show{display:block}
+#aHelpBox>b{display:block;color:#1d4ed8;font-size:14px;margin-bottom:4px}
+#aHelpBox ol{margin:0 0 8px;padding-left:18px}
+#aHelpBox li{margin-bottom:5px}
+#aHelpBox .warn{color:#b42318;font-weight:700}
 </style>
 </head>
 <body>
@@ -69,6 +87,7 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
   <div class="row">
     <div class="fld"><label for="name">성명</label><input type="text" id="name" placeholder="성명 입력" autocomplete="name"></div>
     <div class="fld"><label for="date">날짜</label><input type="date" id="date"></div>
+    <button class="admbtn hl" id="bHelp" type="button">사용법</button>
     <button class="admbtn" id="bAdmin" type="button">관리자</button>
   </div>
   <div id="tabs"></div>
@@ -83,6 +102,19 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
   </div>
 </div>
 
+<div id="help"><div class="box">
+  <h3>사용법</h3>
+  <p class="sub">4단계면 불출요청이 끝납니다.</p>
+  <ol>
+    <li><span class="st">1단계 — 성명 입력</span>한 번 입력하면 다음부터 자동 저장됩니다.</li>
+    <li><span class="st">2단계 — 품목 수량 선택</span>탭(CA 기간계 장비 / 장비불출 / 자재 불출)에서 필요한 품목의 <b>+</b> / <b>−</b> 버튼을 누르거나 숫자를 직접 입력합니다.</li>
+    <li><span class="st">3단계 — 아래 파란 [카톡/텍스트 복사] 버튼 누르기</span>선택한 품목이 요청 문구로 복사됩니다.</li>
+    <li><span class="st">4단계 — 붙여넣고 전송</span>장비실 카톡방이나 담당자에게 붙여넣은 뒤 전송합니다.</li>
+  </ol>
+  <div class="tip">수량을 모두 비우려면 왼쪽 아래 <b>[초기화]</b>를 누릅니다.<br>브라우저 메뉴에서 <b>'홈 화면에 추가'</b>를 해 두면 앱처럼 바로 열 수 있습니다.</div>
+  <button class="btn b2" id="helpClose" type="button">닫기</button>
+</div></div>
+
 <div id="modal"><div class="box">
   <h3>관리자 비밀번호</h3>
   <input type="password" id="pwIn" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="비밀번호 (숫자)" autocomplete="off">
@@ -94,6 +126,17 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 
 <div id="admin">
   <div class="ah"><b>관리자</b><button class="btn b1" id="aClose" type="button">닫기</button></div>
+  <button class="btn b1" id="aHelp" type="button">관리자 사용법</button>
+  <div id="aHelpBox">
+    <b>관리자 사용법</b>
+    <ol>
+      <li>탭과 소분류를 고른 뒤 품목을 <b>[이름 수정]</b>·<b>[삭제]</b>하거나, <b>[새 품목 추가]</b>로 품목을 넣을 수 있습니다.</li>
+      <li>상단 <b>[새 소분류]</b>·<b>[소분류 이름수정]</b>·<b>[소분류 삭제]</b> 버튼으로 소분류를 관리합니다.</li>
+      <li><b>[비밀번호 변경]</b>으로 관리자 비밀번호를 바꿀 수 있습니다. (기본 비밀번호: 0404)</li>
+      <li><b>[기본값으로 복원]</b>을 누르면 처음 129개 품목으로 되돌아갑니다.</li>
+    </ol>
+    <div><span class="warn">주의</span> — 관리자 모드에서 바꾼 품목은 지금 쓰는 기기(브라우저)에만 저장됩니다. 50명 전원에게 한 번에 반영하려면 설정 JSON 내보내기로 공유하거나 웹 배포본을 업데이트해야 합니다.</div>
+  </div>
   <div class="atabs" id="aTabs"></div>
   <select id="aGrp" aria-label="소분류"></select>
   <div class="flex">
@@ -331,6 +374,16 @@ $("name").addEventListener("input",function(){LS.set("hw_name",$("name").value)}
 $("date").value=todayStr();
 $("bReset").onclick=doReset;$("bCopy").onclick=doCopy;
 $("bAdmin").onclick=openPw;
+$("bHelp").onclick=function(){$("help").classList.add("show")};
+$("helpClose").onclick=function(){$("help").classList.remove("show")};
+$("help").onclick=function(e){if(e.target===this)this.classList.remove("show")};
+$("aHelp").onclick=function(){
+  var b=$("aHelpBox"),on=b.classList.toggle("show");
+  this.textContent=on?"관리자 사용법 닫기":"관리자 사용법";
+};
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){$("help").classList.remove("show");closePw()}
+});
 $("pwCancel").onclick=closePw;$("pwOk").onclick=checkPw;
 $("pwIn").addEventListener("input",function(){var v=this.value.replace(/[^0-9]/g,"");if(v!==this.value)this.value=v});
 $("pwIn").addEventListener("keydown",function(e){if(e.key==="Enter")checkPw()});
