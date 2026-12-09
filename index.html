@@ -15,6 +15,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 input[type=text],input[type=date],input[type=password]{width:100%;height:44px;border:1px solid #c5ccd8;border-radius:10px;padding:0 10px;font-size:16px;background:#fff;color:#1c2330}
 .admbtn{flex:0 0 54px;height:44px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;font-size:13px;font-weight:700;color:#344054;cursor:pointer;padding:0}
 .admbtn.hl{border-color:#1d4ed8;color:#1d4ed8}
+.bwrap{display:flex;gap:6px;flex:0 0 auto}
+@media (max-width:430px){
+  #top .row{flex-wrap:wrap}
+  #top .bwrap{flex:1 1 100%}
+  #top .bwrap .admbtn{flex:1 1 0;height:40px}
+}
 #tabs{display:flex;margin:8px -12px 0;border-top:1px solid #eef0f4}
 .tab{flex:1;min-height:48px;border:0;background:#fff;font-size:14px;font-weight:600;color:#667085;border-bottom:3px solid transparent;padding:4px 2px;cursor:pointer}
 .tab.on{color:#1d4ed8;border-bottom-color:#1d4ed8}
@@ -87,8 +93,10 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
   <div class="row">
     <div class="fld"><label for="name">성명</label><input type="text" id="name" placeholder="성명 입력" autocomplete="name"></div>
     <div class="fld"><label for="date">날짜</label><input type="date" id="date"></div>
-    <button class="admbtn hl" id="bHelp" type="button">사용법</button>
-    <button class="admbtn" id="bAdmin" type="button">관리자</button>
+    <div class="bwrap">
+      <button class="admbtn hl" id="bHelp" type="button">사용법</button>
+      <button class="admbtn" id="bAdmin" type="button">관리자</button>
+    </div>
   </div>
   <div id="tabs"></div>
 </div>
