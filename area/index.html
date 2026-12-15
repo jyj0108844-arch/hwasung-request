@@ -348,7 +348,9 @@
   function adopt(){
     var a=NODES[NODE], b=NODES[NODE_ALT];
     var src = normRecords(a && a.records) ? NODE : (normRecords(b && b.records) ? NODE_ALT : null);
-    if(!src){ S.src="default"; S.updatedAt=0; setStore(); render(); return; }
+    if(!src){
+      S.src="default"; S.updatedAt=0; setStore(); render(); return;
+    }
     var d=NODES[src];
     S.records = normRecords(d.records);
     S.store = src; S.src="db";
@@ -370,6 +372,7 @@
   }
 
   /* ── 저장 ── */
+  var saving=false;
   function isDenied(e){
     var m = (e && (e.code||"")+" "+(e.message||"")).toUpperCase();
     return m.indexOf("PERMISSION_DENIED")>-1;
@@ -382,6 +385,7 @@
   }
   function persist(next, done){
     S.records = next;
+    saving=true;
     saveCache(); render();
     if(!S.db){
       toast("이 기기에만 저장했습니다 (서버 연결 안 됨)");
@@ -393,11 +397,13 @@
     var first = (S.store===NODE_ALT) ? NODE_ALT : NODE;
     var second = (first===NODE) ? NODE_ALT : NODE;
     function ok(path){
+      saving=false;
       S.store=path; S.src="db"; S.updatedAt=Date.now(); setStore();
       toast(path===NODE ? "저장 완료 · 다른 직원 화면에도 반영됩니다" : "저장 완료 · 공용 DB(대체 경로)에 반영됩니다");
       if(done) done(true);
     }
     function fail(e){
+      saving=false;
       toast("저장 실패: "+(e && e.message ? e.message : "권한/네트워크 확인"));
       if(done) done(false);
     }
