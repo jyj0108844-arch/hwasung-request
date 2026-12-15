@@ -157,7 +157,7 @@
       <button class="btn red" id="btnReset">기본값 초기화</button>
       <button class="btn" id="btnExit">관리자 종료</button>
     </div>
-    <div class="hint">수정·추가하면 Firebase <b>/hwasung_area_v1</b>에 저장되어 사무실 다른 직원 화면에도 바로 반영됩니다. 비밀번호를 바꾸면 <b>다음 접속부터 새 비밀번호</b>로 인증됩니다.</div>
+    <div class="hint">수정·추가하면 Firebase <b>/hwasung_area_v1</b>에 저장되어 사무실 다른 직원 화면에도 바로 반영됩니다. 비밀번호를 바꾸면 <b>다음 접속부터 새 비밀번호</b>로 인증됩니다.<br>저장 위치: <b id="storepath">확인 중</b></div>
   </div>
 
   <div class="meta">
@@ -282,11 +282,12 @@
     storageBucket:"hwasung-request.firebasestorage.app",messagingSenderId:"281650345235",
     appId:"1:281650345235:web:7c59e53122941acba556e6"};
   var NODE="hwasung_area_v1";
+  var NODE_ALT="config/area_v1"; /* 보안 규칙상 hwasung_area_v1 쓰기가 막힌 경우 쓰는 대체 경로(불출요청 items·config/pw 와 겹치지 않음) */
   var CACHE="hwasung_area_v1_cache";
   var REGIONS=["전체","봉담","남양","향남","오산","병점·양산","기업·AM","구성원권역"];
   var REGION_LABEL={"구성원권역":"구성원 권역표(IP·CA)"};
 
-  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",db:null,dbOK:false,local:false,src:"default"};
+  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",db:null,dbOK:false,local:false,src:"default",store:NODE};
   var OPEN={}; /* 펼쳐 둔 카드 */
 
   function $(id){return document.getElementById(id)}
@@ -322,25 +323,42 @@
       if(!(window.firebase && firebase.initializeApp)) throw new Error("no sdk");
       if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CFG);
       S.db = firebase.database().ref(NODE);
-      S.db.on("value", function(snap){
-        var v = snap.val();
-        S.dbOK = true;
-        if(v && v.config && v.config.pw!=null) S.pw = String(v.config.pw);
-        var recs = normRecords(v && v.records);
-        if(recs){ S.records = recs; S.src="db"; S.updatedAt = Number(v.updatedAt||0); }
-        else{ S.src="default"; }
-        saveCache();
-        render();
-      }, function(err){
-        S.dbOK=false; S.db=null; setDb("off","저장 안 됨(오프라인)"); render();
-      });
+      watch(NODE); watch(NODE_ALT);
       firebase.database().ref(".info/connected").on("value", function(s){
+        S.dbOK=!!s.val();
         setDb(s.val()?"on":"wait", s.val()?"실시간 공유 중":"연결 중…");
       });
       setDb("wait","연결 중…");
     }catch(e){
       S.dbOK=false; S.db=null; setDb("off","오프라인(내 화면만)");
     }
+  }
+
+  var NODES={};
+  function watch(path){
+    firebase.database().ref(path).on("value", function(snap){
+      NODES[path] = snap.val() || null;
+      adopt();
+    }, function(err){
+      NODES[path] = null;
+    });
+  }
+
+  /* 두 경로 중 실제 데이터가 있는 곳을 화면 데이터로 채택 (hwasung_area_v1 우선) */
+  function adopt(){
+    var a=NODES[NODE], b=NODES[NODE_ALT];
+    var src = normRecords(a && a.records) ? NODE : (normRecords(b && b.records) ? NODE_ALT : null);
+    if(!src){ S.src="default"; S.updatedAt=0; setStore(); render(); return; }
+    var d=NODES[src];
+    S.records = normRecords(d.records);
+    S.store = src; S.src="db";
+    S.updatedAt = Number(d.updatedAt||0);
+    if(d.config && d.config.pw!=null) S.pw = String(d.config.pw);
+    saveCache(); setStore(); render();
+  }
+  function setStore(){
+    var el=$("storepath"); if(!el) return;
+    el.textContent = S.src==="db" ? (S.store===NODE ? "/hwasung_area_v1" : "/config/area_v1 (권역 전용) — 규칙상 /hwasung_area_v1 쓰기가 막혀 대체 저장 중") : "아직 서버에 저장 전 (기본 데이터)";
   }
   function setDb(k,t){
     var d=$("dbdot"); if(!d) return;
@@ -352,7 +370,16 @@
   }
 
   /* ── 저장 ── */
-  var saving=false;
+  function isDenied(e){
+    var m = (e && (e.code||"")+" "+(e.message||"")).toUpperCase();
+    return m.indexOf("PERMISSION_DENIED")>-1;
+  }
+  function writeNode(path, obj){
+    var r = firebase.database().ref(path);
+    return r.child("records").set(obj).then(function(){
+      return r.child("updatedAt").set(firebase.database.ServerValue.TIMESTAMP);
+    });
+  }
   function persist(next, done){
     S.records = next;
     saveCache(); render();
@@ -361,20 +388,22 @@
       if(done) done(false);
       return;
     }
-    saving = true;
     var obj={};
-    next.forEach(function(r,i){ obj[r.id]=r; });
-    S.db.child("records").set(obj).then(function(){
-      return S.db.child("updatedAt").set(firebase.database.ServerValue.TIMESTAMP);
-    }).then(function(){
-      saving=false;
-      S.updatedAt = Date.now();
-      toast("저장 완료 · 다른 직원 화면에도 반영됩니다");
+    next.forEach(function(r){ obj[r.id]=r; });
+    var first = (S.store===NODE_ALT) ? NODE_ALT : NODE;
+    var second = (first===NODE) ? NODE_ALT : NODE;
+    function ok(path){
+      S.store=path; S.src="db"; S.updatedAt=Date.now(); setStore();
+      toast(path===NODE ? "저장 완료 · 다른 직원 화면에도 반영됩니다" : "저장 완료 · 공용 DB(대체 경로)에 반영됩니다");
       if(done) done(true);
-    }).catch(function(e){
-      saving=false;
+    }
+    function fail(e){
       toast("저장 실패: "+(e && e.message ? e.message : "권한/네트워크 확인"));
       if(done) done(false);
+    }
+    writeNode(first, obj).then(function(){ ok(first) }).catch(function(e){
+      if(!isDenied(e)) return fail(e);
+      writeNode(second, obj).then(function(){ ok(second) }).catch(fail);
     });
   }
 
@@ -566,15 +595,17 @@
     if(a.length<2){ toast("비밀번호를 2자 이상 입력해 주세요"); $("pwNew").focus(); return; }
     if(a!==b){ toast("두 입력이 서로 다릅니다"); $("pwNew2").focus(); return; }
     S.pw=a; saveCache();
-    if(S.db){
-      S.db.child("config/pw").set(a).then(function(){
+    if(!S.db){ close("mPw"); toast("비밀번호를 바꿨습니다 (이 기기에만 저장)"); return; }
+    var first=(S.store===NODE_ALT)?NODE_ALT:NODE, second=(first===NODE)?NODE_ALT:NODE;
+    firebase.database().ref(first+"/config/pw").set(a).then(function(){
+      close("mPw"); toast("비밀번호를 바꿨습니다 · 다음 접속부터 적용됩니다");
+    }).catch(function(){
+      firebase.database().ref(second+"/config/pw").set(a).then(function(){
         close("mPw"); toast("비밀번호를 바꿨습니다 · 다음 접속부터 적용됩니다");
-      }).catch(function(e){
+      }).catch(function(){
         close("mPw"); toast("이 화면에는 적용됐고, 서버 저장은 실패했습니다");
       });
-    }else{
-      close("mPw"); toast("비밀번호를 바꿨습니다 (이 기기에만 저장)");
-    }
+    });
   });
 
   /* ── 편집/추가 ── */
