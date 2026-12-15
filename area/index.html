@@ -100,6 +100,7 @@
   .card .acts{display:none;gap:6px;margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
   body.admin .card .acts{display:flex}
   .card .acts .btn{flex:1}
+  .xbtn{border:0;background:#eef3fb;color:#2b4a7a;font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px;margin-top:6px}
 
   /* 모달 */
   .mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -165,6 +166,10 @@
   </div>
 
   <div class="list" id="list"></div>
+  <div style="margin:22px 2px 0;font-size:12.5px;color:#7b8ca3;line-height:1.7">
+    화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산)<br>
+    <a href="../" style="color:#1456d8;font-weight:700;text-decoration:none">↔ 장비·자재 불출요청 웹앱 열기</a>
+  </div>
 </main>
 
 <!-- 로그인 -->
@@ -282,6 +287,7 @@
   var REGION_LABEL={"구성원권역":"구성원 권역표(IP·CA)"};
 
   var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",db:null,dbOK:false,local:false,src:"default"};
+  var OPEN={}; /* 펼쳐 둔 카드 */
 
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -429,17 +435,27 @@
   }
 
   function detailHTML(r,tk){
-    var lines=(r.detail||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
-    if(!lines.length) return '<div class="det" style="color:#8b9bb0">상세 구역이 등록되지 않았습니다.</div>';
-    var show, more=0;
-    if(!tk.length){ show=lines; }
-    else{
-      var mLines=lines.filter(function(l){ var n=norm(l); return tk.some(function(t){return n.indexOf(norm(t))>-1}) });
-      if(mLines.length){ show=mLines; } else { show=lines; }
+    var all=(r.detail||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
+    if(!all.length) return '<div class="det" style="color:#8b9bb0">상세 구역이 등록되지 않았습니다.</div>';
+    var open=!!OPEN[r.id];
+    var show=all, hidden=0, clipped=false;
+    if(!open){
+      if(tk.length){
+        var mLines=all.filter(function(l){ var n=norm(l); return tk.some(function(t){return n.indexOf(norm(t))>-1}) });
+        if(mLines.length) show=mLines;
+      }
+      if(show.length>3){ hidden=show.length-3; show=show.slice(0,3); }
     }
-    if(show.length>3){ more=show.length-3; show=show.slice(0,3); }
-    var html=show.map(function(l){ return '<span class="ln">'+hl(clip(l,tk,190),tk)+'</span>' }).join("");
-    if(more>0) html+='<span class="ln more">… 외 '+more+'줄 (검색어로 좁혀 보세요)</span>';
+    var html=show.map(function(l){
+      var t=open?l:clip(l,tk,190);
+      if(t!==l) clipped=true;
+      return '<span class="ln">'+hl(t,tk)+'</span>';
+    }).join("");
+    if(hidden>0) html+='<span class="ln more">… 외 '+hidden+'줄</span>';
+    var need = hidden>0 || clipped || open;
+    if(need){
+      html+='<button class="xbtn" data-expand="'+esc(r.id)+'">'+(open?"접기 ▴":"전체 보기 ▾")+'</button>';
+    }
     return '<div class="det">'+html+'</div>';
   }
 
@@ -575,6 +591,8 @@
   }
   $("btnAdd").addEventListener("click", function(){ openEdit(null) });
   $("list").addEventListener("click", function(e){
+    var ex=e.target.closest("[data-expand]");
+    if(ex){ var xid=ex.getAttribute("data-expand"); if(OPEN[xid]) delete OPEN[xid]; else OPEN[xid]=1; render(); return; }
     var ed=e.target.closest("[data-edit]"), dl=e.target.closest("[data-del]");
     if(ed){ var r=byId(ed.getAttribute("data-edit")); if(r) openEdit(r); }
     if(dl){
