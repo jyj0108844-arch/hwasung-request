@@ -36,6 +36,16 @@
   .dot.on{background:var(--ok)}
   .dot.off{background:var(--warn)}
 
+  /* 상단 탭 */
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    border:1px solid var(--line);border-bottom:0;background:#f6f9fd;color:#33465f;
+    padding:9px 13px;border-radius:11px 11px 0 0;font-weight:800;font-size:13.5px;white-space:nowrap;
+  }
+  .tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tab .n{font-size:11.5px;font-weight:800;opacity:.75;margin-left:4px}
+
   .searchrow{margin:9px 0 8px;display:flex;gap:8px;align-items:center}
   .searchbox{position:relative;flex:1}
   #q{
@@ -101,6 +111,36 @@
   body.admin .card .acts{display:flex}
   .card .acts .btn{flex:1}
   .xbtn{border:0;background:#eef3fb;color:#2b4a7a;font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px;margin-top:6px}
+  .kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .kvitem{display:inline-flex;align-items:center;gap:6px;background:#f4f8fd;border:1px solid #e2ebf6;border-radius:9px;padding:5px 9px;font-size:13px;color:#33465f}
+  .kvitem b{font-weight:800;color:#0f172a}
+  .kvitem b.plate{color:#fff}
+
+  /* 짝꿍·차량 목록 */
+  .plist{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:820px){ .plist{grid-template-columns:1fr 1fr} }
+  .prow{display:flex;align-items:center;gap:10px;padding:11px 13px}
+  .prow .pl{flex:1;min-width:0}
+  .prow .pr{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .prow .who{font-size:16px}
+  .pmeta{font-size:12px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+  .pnone{font-size:13px;color:#94a3b8;font-weight:700}
+  .ppartner{font-size:15px;font-weight:800;background:#eef7f1;border:1px solid #cfe9d9;color:#0f6b3d;border-radius:9px;padding:4px 9px}
+  .plate{font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-weight:800;letter-spacing:.4px;
+    background:#0f172a;color:#fff;border-radius:8px;padding:4px 9px;font-size:14px}
+  .plate.none{background:#eef3fb;color:#94a3b8;letter-spacing:0;font-weight:700;font-family:inherit;font-size:13px}
+  .inline-in{width:132px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-size:14px;outline:none}
+  .inline-in:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(20,86,216,.10)}
+  .inline-in.platein{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4px;width:140px}
+  .pacts{display:none;gap:6px;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  body.admin .pacts{display:flex}
+  .pacts .btn{flex:1}
+  .admhint{display:none;background:#eaf1ff;border:1px solid #cfe0ff;color:#1d3f7a;border-radius:11px;
+    padding:9px 12px;font-size:12.5px;font-weight:700;margin:0 0 10px;line-height:1.5}
+  body.admin .admhint{display:block}
+  .sum{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 10px}
+  .sum span{font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:#42566e}
+  .sum span b{color:var(--brand)}
 
   /* 모달 */
   .mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -124,16 +164,31 @@
     padding:11px 16px;border-radius:11px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .note{font-size:11.5px;color:#7b8ca3;margin-top:10px;line-height:1.5}
+
+  /* 사용설명서 */
+  .guide h4{margin:16px 0 6px;font-size:14.5px;color:#0f172a;display:flex;gap:7px;align-items:center}
+  .guide h4:first-child{margin-top:4px}
+  .guide p{margin:0 0 6px;font-size:13.5px;color:#33465f;line-height:1.65}
+  .guide ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:#33465f;line-height:1.7}
+  .guide li{margin:2px 0}
+  .guide .kbd{font-weight:800;background:#eef3fb;border:1px solid #dbe6f4;border-radius:6px;padding:1px 6px;font-size:12.5px}
+  .guide .box{background:#f7fafe;border:1px solid #e2ebf6;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12.5px;color:#4a5d75;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
   <div class="hwrap">
     <div class="top">
-      <h1 class="logo">화성지점 권역·담당자 검색<small>주소·동/리·아파트명·담당자로 바로 찾기</small></h1>
+      <h1 class="logo">화성지점 권역·담당자 검색<small>주소·동/리·아파트명·담당자·짝꿍·차량번호로 바로 찾기</small></h1>
       <div class="spacer"></div>
       <div class="stat"><span id="dbdot" class="dot"></span><span id="dbtxt">연결 확인 중</span><br><span id="upd">기본 데이터</span></div>
+      <button class="btn" id="btnHelp">📖 사용설명서</button>
       <button class="btn" id="btnAdmin">관리자</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="area">🗺️ 권역 검색</button>
+      <button class="tab" data-tab="partner">🤝 대체근무자(짝꿍)</button>
+      <button class="tab" data-tab="car">🚗 회사차량번호</button>
     </div>
     <div class="searchrow">
       <div class="searchbox">
@@ -151,6 +206,8 @@
     <div class="row">
       <span class="tag">관리자 모드</span>
       <button class="btn primary" id="btnAdd">+ 항목 추가</button>
+      <button class="btn primary" id="btnAddPerson">+ 구성원 추가</button>
+      <button class="btn" id="btnBulk">📋 차량 일괄 입력</button>
       <button class="btn pwd" id="btnPw">🔑 비밀번호 변경</button>
       <button class="btn" id="btnExport">JSON 내보내기</button>
       <button class="btn" id="btnImport">JSON 가져오기</button>
@@ -160,6 +217,10 @@
     <div class="hint">수정·추가하면 Firebase에 저장되어 사무실 다른 직원 화면에도 바로 반영됩니다. 비밀번호를 바꾸면 <b>다음 접속부터 새 비밀번호</b>로 인증됩니다.<br>저장 위치: <b id="storepath">확인 중</b></div>
   </div>
 
+  <div class="admhint">관리자 모드입니다. 🤝 짝꿍 · 🚗 차량번호 탭에서는 각 줄의 <b>칸에 바로 입력</b>하고 <b>엔터</b>를 누르거나 다른 곳을 누르면 그 자리에서 저장됩니다.</div>
+
+  <div class="sum" id="sum"></div>
+
   <div class="meta">
     <div id="count">불러오는 중…</div>
     <div id="filterinfo"></div>
@@ -167,10 +228,12 @@
 
   <div class="list" id="list"></div>
   <div style="margin:22px 2px 0;font-size:12.5px;color:#7b8ca3;line-height:1.7">
-    화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산)<br>
+    화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산), 구성원 권역표 짝꿍(2026-12-15)<br>
     <a href="../" style="color:#1456d8;font-weight:700;text-decoration:none">↔ 장비·자재 불출요청 웹앱 열기</a>
   </div>
 </main>
+
+<datalist id="dlPeople"></datalist>
 
 <!-- 로그인 -->
 <div class="mask" id="mLogin">
@@ -180,7 +243,7 @@
       <div class="fld">
         <label>비밀번호</label>
         <input id="pwIn" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password">
-        <div class="help">관리자만 담당자·지역을 수정할 수 있습니다.</div>
+        <div class="help">관리자만 담당자·지역·짝꿍·차량번호를 수정할 수 있습니다.</div>
       </div>
       <div class="mfoot">
         <button class="btn ghost" data-close>취소</button>
@@ -237,6 +300,16 @@
         <input id="edMember" placeholder="예) 김지연">
       </div>
       <div class="fld">
+        <label>짝꿍 (대체근무자)</label>
+        <input id="edPartner" list="dlPeople" placeholder="예) 임대규 (없으면 비워 두세요)">
+        <div class="help">🤝 짝꿍 탭에 그대로 표시됩니다. 서로 짝이면 양쪽 모두 입력해 주세요.</div>
+      </div>
+      <div class="fld">
+        <label>회사 차량번호</label>
+        <input id="edVehicle" placeholder="예) 12가3456 (모르면 비워 두세요)">
+        <div class="help">🚗 회사차량번호 탭에 그대로 표시됩니다.</div>
+      </div>
+      <div class="fld">
         <label>역할</label>
         <input id="edRole" placeholder="예) HFC 봉담 일부 / FTTX 태안·정남/봉담 일부">
       </div>
@@ -249,6 +322,70 @@
         <button class="btn ghost" data-close>취소</button>
         <button class="btn primary" id="edSave">저장</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 차량 일괄 입력 -->
+<div class="mask" id="mBulk">
+  <div class="modal">
+    <div class="mh"><h3>📋 차량번호 일괄 입력</h3><button class="x" data-close>✕</button></div>
+    <div class="mb">
+      <div class="fld">
+        <label>한 줄에 「이름  차량번호」</label>
+        <textarea id="bulkIn" placeholder="김동준	12가3456&#10;임대규	34나5678&#10;강명식,56다9012"></textarea>
+        <div class="help">엑셀에서 <b>이름·차량번호</b> 두 칸을 복사해 붙여넣으면 한 번에 등록됩니다. 탭·쉼표·공백 모두 구분자로 인식합니다.<br>이미 있는 이름은 차량번호만 바뀌고, 목록에 없는 이름은 건너뛰고 알려 드립니다.</div>
+      </div>
+      <div class="mfoot">
+        <button class="btn ghost" data-close>취소</button>
+        <button class="btn primary" id="bulkGo">등록</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 사용설명서 -->
+<div class="mask" id="mHelp">
+  <div class="modal">
+    <div class="mh"><h3>📖 사용설명서</h3><button class="x" data-close>✕</button></div>
+    <div class="mb guide">
+      <h4>🗺️ 1. 권역 검색</h4>
+      <p>맨 위 <span class="kbd">🔍 검색창</span>에 <b>동·리·읍·면 이름</b> 또는 <b>매니저 이름</b>을 입력하면 담당자와 권역, <b>짝꿍(대체근무자)</b>, <b>차량번호</b>가 바로 나옵니다.</p>
+      <ul>
+        <li>동화리, 세교, 안녕동 같은 <b>주소 이름</b>으로 찾을 수 있습니다.</li>
+        <li>아파트 이름(삼봉마을, 봉담휴먼빌 등)이나 <b>HFC·FTTX</b> 같은 구분으로도 찾을 수 있습니다.</li>
+        <li>검색창 아래 <b>권역 버튼</b>(봉담·남양·향남·오산·병점·양산·기업·AM·구성원권역)을 누르면 그 권역만 볼 수 있습니다.</li>
+        <li>결과가 길면 <b>전체 보기 ▾</b>를 눌러 담당 구역을 모두 확인하세요.</li>
+        <li>검색어는 여러 개 넣어도 됩니다(예: <b>봉담 FTTX</b>). 지우기는 검색창 오른쪽 <span class="kbd">✕</span>.</li>
+      </ul>
+
+      <h4>🤝 2. 대체근무자(짝꿍) 탭</h4>
+      <p>화면 위 <span class="kbd">🤝 대체근무자(짝꿍)</span> 탭을 누르면 <b>구성원 전체의 짝꿍 리스트</b>가 한눈에 나옵니다. 이름·권역명·짝꿍 이름으로 검색할 수 있고, 짝꿍이 없는 사람은 <b>미지정</b>으로 표시됩니다.</p>
+
+      <h4>🚗 3. 회사차량번호 탭</h4>
+      <p><span class="kbd">🚗 회사차량번호</span> 탭을 누르면 구성원별 <b>회사 차량번호 리스트</b>가 나옵니다. <b>이름</b>이나 <b>차량번호 일부</b>로 검색할 수 있고, 아직 번호를 넣지 않은 사람은 <b>미등록</b>으로 표시됩니다.</p>
+
+      <h4>🔧 4. 관리자 수정 및 실시간 공유</h4>
+      <p>오른쪽 위 <span class="kbd">관리자</span> 버튼을 누르고 <b>관리자 비밀번호</b>를 넣으면 관리자 모드가 열립니다.</p>
+      <ul>
+        <li><b>짝꿍·차량번호</b>: 🤝·🚗 탭의 각 줄 <b>칸에 바로 입력</b>하고 <b>엔터</b>(또는 다른 곳 누르기) → 즉시 저장. 칸을 비우면 삭제됩니다.</li>
+        <li><b>권역·매니저 수정</b>: 각 카드의 <b>수정 / 삭제</b>, 위쪽 <b>+ 항목 추가</b>·<b>+ 구성원 추가</b>.</li>
+        <li><b>차량번호 일괄 입력</b>: <b>📋 차량 일괄 입력</b>에 엑셀에서 복사한 「이름  차량번호」 줄을 붙여 넣으면 한 번에 등록됩니다.</li>
+        <li><b>비밀번호 변경</b>: <b>🔑 비밀번호 변경</b>에서 새 비밀번호를 두 번 입력하면 다음 접속부터 적용됩니다.</li>
+        <li>수정한 내용은 <b>저장 즉시 모든 직원 화면에 실시간으로 반영</b>됩니다(새로고침 필요 없음). 인터넷이 끊기면 이 기기에만 저장됩니다.</li>
+        <li>되돌리려면 <b>기본값 초기화</b>(2단계 확인) — 처음 배포 때 데이터로 돌아갑니다.</li>
+      </ul>
+
+      <h4>💡 5. 편하게 쓰는 팁</h4>
+      <ul>
+        <li>화면 위쪽 표시등이 <b>초록(실시간 공유 중)</b>이면 사무실 전체와 같은 데이터를 보고 있습니다.</li>
+        <li>스마트폰 <b>홈 화면에 추가</b>해 두면 앱처럼 한 번에 열 수 있습니다.</li>
+        <li>관리자 모드를 끝낼 때는 <b>관리자 종료</b>를 눌러 주세요.</li>
+      </ul>
+
+      <div class="box">문의·수정 요청: 화성지점 장비실 (전융제). 짝꿍 표는 <b>2026-12-15 구성원 권역표</b> 기준이며, 이후 바뀌면 관리자 모드에서 바로 고치면 됩니다.</div>
+
+      <div class="mfoot"><button class="btn primary" data-close>확인</button></div>
     </div>
   </div>
 </div>
@@ -282,27 +419,36 @@
     storageBucket:"hwasung-request.firebasestorage.app",messagingSenderId:"281650345235",
     appId:"1:281650345235:web:7c59e53122941acba556e6"};
   var NODE="hwasung_area_v1";
-  var NODE_ALT="config/area_v1"; /* 보안 규칙상 hwasung_area_v1 쓰기가 막힌 경우 쓰는 대체 경로(불출요청 items·config/pw 와 겹치지 않음) */
+  var NODE_ALT="config/area_v1"; /* 보안 규칙상 hwasung_area_v1 쓰기가 막힌 경우 쓰는 대체 경로 */
   var CACHE="hwasung_area_v1_cache";
   var REGIONS=["전체","봉담","남양","향남","오산","병점·양산","기업·AM","구성원권역"];
   var REGION_LABEL={"구성원권역":"구성원 권역표(IP·CA)"};
+  var PEOPLE_REGION="구성원권역";
+  var PLACEHOLDER={
+    area:"예) 동화리, 세교, 안녕동, 김지연, 삼봉마을, FTTX",
+    partner:"예) 김동준, 임대규, 진안동",
+    car:"예) 김동준, 1234, 경기"
+  };
 
-  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",db:null,dbOK:false,local:false,src:"default",store:NODE};
+  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",tab:"area",
+    db:null,dbOK:false,local:false,src:"default",store:NODE};
   var OPEN={}; /* 펼쳐 둔 카드 */
+  var RECSIG="";
 
   function $(id){return document.getElementById(id)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function norm(s){return String(s==null?"":s).toLowerCase().replace(/\s+/g,"")}
   function uid(){return "u"+Date.now().toString(36)+Math.floor(Math.random()*1000)}
 
-  /* ── 데이터 정규화 ── */
+  /* ── 데이터 정규화 (짝꿍 partner · 차량번호 vehicle 포함) ── */
   function normRecords(v){
     if(!v) return null;
     var arr = Array.isArray(v) ? v : Object.keys(v).map(function(k){return v[k]});
     arr = arr.filter(function(r){return r && typeof r==="object" && (r.member||r.detail||r.role)});
     arr = arr.map(function(r){
       return {id:r.id||uid(), region:r.region||"봉담", member:r.member||"", kind:r.kind||"",
-              role:r.role||"", detail:r.detail||""};
+              role:r.role||"", detail:r.detail||"",
+              partner:r.partner||"", vehicle:r.vehicle||""};
     });
     return arr.length?arr:null;
   }
@@ -349,14 +495,19 @@
     var a=NODES[NODE], b=NODES[NODE_ALT];
     var src = normRecords(a && a.records) ? NODE : (normRecords(b && b.records) ? NODE_ALT : null);
     if(!src){
-      S.src="default"; S.updatedAt=0; setStore(); render(); return;
+      if(S.src==="db"){ S.src="default"; setStore(); render(); }
+      return;
     }
     var d=NODES[src];
-    S.records = normRecords(d.records);
+    var recs=normRecords(d.records);
+    if(!recs) return;
+    S.records = recs;
     S.store = src; S.src="db";
     S.updatedAt = Number(d.updatedAt||0);
     if(d.config && d.config.pw!=null) S.pw = String(d.config.pw);
-    saveCache(); setStore(); render();
+    saveCache(); setStore();
+    var sig=JSON.stringify(S.records);
+    if(sig!==RECSIG) render(); /* 값이 그대로면 다시 그리지 않는다(입력 중 커서 유지) */
   }
   function setStore(){
     var el=$("storepath"); if(!el) return;
@@ -393,7 +544,10 @@
       return;
     }
     var obj={};
-    next.forEach(function(r){ obj[r.id]=r; });
+    next.forEach(function(r){
+      obj[r.id]={id:r.id,region:r.region,member:r.member,kind:r.kind,role:r.role,detail:r.detail,
+                 partner:r.partner||"",vehicle:r.vehicle||""};
+    });
     var first = (S.store===NODE_ALT) ? NODE_ALT : NODE;
     var second = (first===NODE) ? NODE_ALT : NODE;
     function ok(path){
@@ -413,37 +567,52 @@
     });
   }
 
-  /* ── 검색/필터 ── */
+  /* 한 항목의 한 칸만 저장 (짝꿍·차량번호 바로 입력용) */
+  function patchField(id, field, value){
+    return new Promise(function(resolve){
+      var rec=byId(id); if(!rec) return resolve(false);
+      rec[field]=value;
+      S.updatedAt=Date.now();
+      saveCache();
+      if(!S.db){ toast("이 기기에만 저장했습니다 (서버 연결 안 됨)"); return resolve(false); }
+      var paths = (S.store===NODE) ? [NODE,NODE_ALT] : [NODE_ALT,NODE];
+      var i=0;
+      function step(){
+        if(i>=paths.length){ toast("저장 실패: 권한/네트워크 확인"); return resolve(false); }
+        var p=paths[i++];
+        firebase.database().ref(p+"/records/"+id+"/"+field).set(value).then(function(){
+          S.store=p; S.src="db"; setStore(); resolve(true);
+        }).catch(function(){ step(); });
+      }
+      step();
+    });
+  }
+
+  /* ── 공통 ── */
   function tokens(){ return (S.q||"").trim().split(/\s+/).filter(Boolean); }
-
-  function hay(r){
-    return [r.member,r.kind,r.role,r.detail,R_LABEL(r.region)].join(" ");
-  }
   function R_LABEL(x){ return REGION_LABEL[x]||x; }
+  function byId(id){ for(var i=0;i<S.records.length;i++) if(S.records[i].id===id) return S.records[i]; return null; }
+  function peopleList(){ return S.records.filter(function(r){return r.region===PEOPLE_REGION}) }
 
-  function score(r,tk){
-    var s=0, m=norm(r.member), n=norm(hay(r));
-    tk.forEach(function(t){
-      var nt=norm(t);
-      if(!nt) return;
-      if(m===nt) s+=200;
-      else if(m.indexOf(nt)===0) s+=140;
-      else if(m.indexOf(nt)>-1) s+=100;
-      if(norm(r.kind).indexOf(nt)>-1) s+=35;
-      if(norm(r.role).indexOf(nt)>-1) s+=20;
-      if(norm(r.detail).indexOf(nt)>-1) s+=15;
-    });
-    return s;
+  /* 이름으로 구성원 표 행 찾기 (AM·(AM) 접미사 무시) */
+  function cleanName(n){ return norm(n).replace(/\(am\)$/,"").replace(/am$/,"") }
+  function personByName(name){
+    var n=cleanName(name); if(!n) return null;
+    var ps=peopleList(), i, q;
+    for(i=0;i<ps.length;i++){ if(norm(ps[i].member)===norm(name)) return ps[i]; }
+    for(i=0;i<ps.length;i++){ q=cleanName(ps[i].member); if(q && q===n) return ps[i]; }
+    for(i=0;i<ps.length;i++){ q=cleanName(ps[i].member); if(q && q.length>1 && (q.indexOf(n)===0||n.indexOf(q)===0)) return ps[i]; }
+    return null;
   }
 
-  function pass(r,tk){
-    if(S.filter!=="전체" && r.region!==S.filter) return false;
-    if(!tk.length) return true;
-    var n=norm(hay(r));
-    return tk.every(function(t){
-      var nt=norm(t);
-      return nt==="" || n.indexOf(nt)>-1;
-    });
+  function fmtDate(ts){
+    var d=new Date(ts), p=function(n){return (n<10?"0":"")+n};
+    return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show")},2800);
   }
 
   function hl(text,tk){
@@ -501,53 +670,166 @@
     return "badge";
   }
 
+  /* ── 렌더 ── */
   function render(){
-    /* chips */
+    /* 탭 */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-tab")===S.tab);
+    });
+    $("chips").style.display = (S.tab==="area") ? "" : "none";
+    $("q").placeholder = PLACEHOLDER[S.tab] || PLACEHOLDER.area;
+    $("upd").textContent = S.updatedAt ? "최근 수정 "+fmtDate(S.updatedAt) : (S.src==="db"?"서버 데이터":"기본 데이터");
+
+    /* 이름 자동완성 목록 */
+    var dl=$("dlPeople"); if(dl) dl.innerHTML = peopleList().map(function(p){return '<option>'+esc(p.member)+'</option>'}).join("");
+
+    if(S.tab==="area") renderArea(); else renderPeople(S.tab);
+    RECSIG=JSON.stringify(S.records);
+  }
+
+  function renderArea(){
     var counts={};
     S.records.forEach(function(r){ counts[r.region]=(counts[r.region]||0)+1 });
-    var ch=$("chips");
-    ch.innerHTML = REGIONS.map(function(rg){
+    $("chips").innerHTML = REGIONS.map(function(rg){
       var n = rg==="전체" ? S.records.length : (counts[rg]||0);
       return '<button class="chip'+(S.filter===rg?" on":"")+'" data-rg="'+esc(rg)+'">'+esc(R_LABEL(rg))+'<span class="n">'+n+'</span></button>';
     }).join("");
 
-    /* list */
     var tk=tokens();
-    var rows=S.records.filter(function(r){return pass(r,tk)});
-    if(tk.length) rows.sort(function(a,b){return score(b,tk)-score(a,tk)});
+    var rows=S.records.filter(function(r){return passArea(r,tk)});
+    if(tk.length) rows.sort(function(a,b){return scoreArea(b,tk)-scoreArea(a,tk)});
 
+    var pp=peopleList().length, pv=peopleList().filter(function(p){return p.partner}).length;
+    var cv=peopleList().filter(function(p){return p.vehicle}).length;
+    $("sum").innerHTML = '<span>구성원 <b>'+pp+'</b>명</span><span>🤝 짝꿍 지정 <b>'+pv+'</b>명</span><span>🚗 차량 등록 <b>'+cv+'</b>명</span>';
     $("count").innerHTML = "<b>"+rows.length+"</b>건"+(tk.length?" · 검색어 <b>"+esc(S.q)+"</b>":"");
     $("filterinfo").textContent = S.filter==="전체" ? "전체 권역" : R_LABEL(S.filter);
-    $("upd").textContent = S.updatedAt ? "최근 수정 "+fmtDate(S.updatedAt) : (S.src==="db"?"서버 데이터":"기본 데이터");
 
     var L=$("list");
+    L.className="list";
     if(!rows.length){
       L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">다른 동/리 이름이나 담당자 이름으로 찾아보세요.</span></div>';
       return;
     }
     L.innerHTML = rows.map(function(r){
       var k=r.kind?('<span class="'+badgeClass(r.kind)+'">'+esc(r.kind)+'</span>'):"";
-      var acts = S.admin ? '<div class="acts"><button class="btn sm" data-edit="'+esc(r.id)+'">수정</button><button class="btn sm red" data-del="'+esc(r.id)+'">삭제</button></div>' : "";
+      var acts = '<div class="acts"><button class="btn sm" data-edit="'+esc(r.id)+'">수정</button><button class="btn sm red" data-del="'+esc(r.id)+'">삭제</button></div>';
+      var info=personByName(r.member);
+      var kv="";
+      if(info && ((info.partner||"").trim() || (info.vehicle||"").trim())){
+        kv='<div class="kv">'+
+          ((info.partner||"").trim() ? '<span class="kvitem">🤝 짝꿍 <b>'+hl(info.partner,tk)+'</b></span>' : "")+
+          ((info.vehicle||"").trim() ? '<span class="kvitem">🚗 <b class="plate">'+esc(info.vehicle)+'</b></span>' : "")+
+        '</div>';
+      }
       return '<article class="card" data-id="'+esc(r.id)+'">'+
         '<div class="hd"><span class="who">'+hl(r.member||"(미지정)",tk)+'</span>'+k+
           '<span class="reg">'+esc(R_LABEL(r.region))+'</span></div>'+
         (r.role?'<div class="role">'+hl(r.role,tk)+'</div>':"")+
-        detailHTML(r,tk)+acts+
+        detailHTML(r,tk)+kv+acts+
       '</article>';
     }).join("");
   }
 
-  function fmtDate(ts){
-    var d=new Date(ts), p=function(n){return (n<10?"0":"")+n};
-    return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  function hayArea(r){
+    return [r.member,r.kind,r.role,r.detail,R_LABEL(r.region)].join(" ");
+  }
+  function scoreArea(r,tk){
+    var s=0, m=norm(r.member), n=norm(hayArea(r));
+    tk.forEach(function(t){
+      var nt=norm(t);
+      if(!nt) return;
+      if(m===nt) s+=200;
+      else if(m.indexOf(nt)===0) s+=140;
+      else if(m.indexOf(nt)>-1) s+=100;
+      if(norm(r.kind).indexOf(nt)>-1) s+=35;
+      if(norm(r.role).indexOf(nt)>-1) s+=20;
+      if(norm(r.detail).indexOf(nt)>-1) s+=15;
+    });
+    return s;
+  }
+  function passArea(r,tk){
+    if(S.filter!=="전체" && r.region!==S.filter) return false;
+    if(!tk.length) return true;
+    var n=norm(hayArea(r));
+    return tk.every(function(t){ var nt=norm(t); return nt==="" || n.indexOf(nt)>-1; });
   }
 
-  function toast(msg){
-    var t=$("toast"); t.textContent=msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show")},2600);
+  /* ── 짝꿍 / 차량번호 목록 ── */
+  function renderPeople(mode){
+    var tk=tokens(), all=peopleList();
+    var rows=all.filter(function(p){
+      if(!tk.length) return true;
+      var n=norm([p.member,p.detail,p.partner,p.vehicle].join(" "));
+      return tk.every(function(t){ var nt=norm(t); return nt===""||n.indexOf(nt)>-1 });
+    });
+    if(tk.length){
+      rows.sort(function(a,b){
+        function sc(p){
+          var m=norm(p.member), s=0;
+          tk.forEach(function(t){
+            var nt=norm(t);
+            if(m===nt) s+=100; else if(m.indexOf(nt)===0) s+=60; else if(m.indexOf(nt)>-1) s+=40;
+            if(norm(p.partner)===nt) s+=50; else if(norm(p.partner).indexOf(nt)>-1) s+=25;
+            if(norm(p.vehicle).indexOf(nt)>-1) s+=30;
+          });
+          return s;
+        }
+        return sc(b)-sc(a);
+      });
+    }
+
+    var withP=all.filter(function(p){return (p.partner||"").trim()}).length;
+    var withV=all.filter(function(p){return (p.vehicle||"").trim()}).length;
+    $("sum").innerHTML = '<span>구성원 <b>'+all.length+'</b>명</span>'+
+      (mode==="partner"
+        ? '<span>짝꿍 지정 <b>'+withP+'</b>명</span><span>미지정 <b>'+(all.length-withP)+'</b>명</span>'
+        : '<span>차량 등록 <b>'+withV+'</b>명</span><span>미등록 <b>'+(all.length-withV)+'</b>명</span>');
+
+    $("count").innerHTML = "<b>"+rows.length+"</b>명"+(tk.length?" · 검색어 <b>"+esc(S.q)+"</b>":"");
+    $("filterinfo").textContent = mode==="partner" ? "🤝 대체근무자(짝꿍) 리스트" : "🚗 회사차량번호 리스트";
+
+    var L=$("list");
+    L.className="plist";
+    if(!rows.length){
+      L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">성함·권역명'+((mode==="car")?"·차량번호":"·짝꿍 이름")+'으로 찾아보세요.</span></div>';
+      return;
+    }
+    L.innerHTML = rows.map(function(p){
+      var acts='<div class="pacts"><button class="btn sm" data-edit="'+esc(p.id)+'">수정</button>'+
+        '<button class="btn sm red" data-del="'+esc(p.id)+'">삭제</button></div>';
+      var right;
+      if(mode==="partner"){
+        var pv=(p.partner||"").trim();
+        var inp = '<input class="inline-in" data-pf="'+esc(p.id)+'" list="dlPeople" value="'+esc(pv)+'" placeholder="짝꿍 이름" autocomplete="off">';
+        var disp = pv ? '<span class="ppartner">'+hl(pv,tk)+'</span>' : '<span class="pnone">미지정</span>';
+        right = '<span class="adm-only" style="display:none">'+inp+'</span>'+disp;
+      }else{
+        var vv=(p.vehicle||"").trim();
+        var inp = '<input class="inline-in platein" data-vf="'+esc(p.id)+'" value="'+esc(vv)+'" placeholder="예) 12가3456" autocomplete="off">';
+        var dispv = vv ? '<span class="plate">'+hl(vv,tk)+'</span>' : '<span class="plate none">미등록</span>';
+        right = '<span class="adm-only" style="display:none">'+inp+'</span>'+dispv;
+      }
+      return '<article class="card prow" data-pid="'+esc(p.id)+'">'+
+        '<div class="pl"><div class="who">'+hl(p.member||"(미지정)",tk)+'</div>'+
+          '<div class="pmeta">'+hl(p.detail||"권역 미등록",tk)+'</div></div>'+
+        '<div class="pr">'+right+'</div>'+acts+'</article>';
+    }).join("");
+    syncAdminOnly();
   }
 
-  /* ── 이벤트: 검색/칩 ── */
+  /* 관리자 모드에서만 인라인 입력칸을 보여 준다 */
+  function syncAdminOnly(){
+    var on = document.body.classList.contains("admin");
+    Array.prototype.forEach.call(document.querySelectorAll(".adm-only"), function(el){
+      el.style.display = on ? "" : "none";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".card .adm-only + span"), function(el){
+      el.style.display = on ? "none" : "";
+    });
+  }
+
+  /* ── 이벤트: 검색/탭/칩 ── */
   $("q").addEventListener("input", function(){
     S.q=this.value; $("clr").classList.toggle("show", !!this.value); render();
   });
@@ -555,6 +837,10 @@
   $("chips").addEventListener("click", function(e){
     var b=e.target.closest("[data-rg]"); if(!b) return;
     S.filter=b.getAttribute("data-rg"); render();
+  });
+  $("tabs").addEventListener("click", function(e){
+    var b=e.target.closest("[data-tab]"); if(!b) return;
+    S.tab=b.getAttribute("data-tab"); render();
   });
   document.addEventListener("keydown", function(e){
     if(e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }
@@ -570,6 +856,9 @@
     if(e.target.classList.contains("mask")) e.target.classList.remove("show");
   });
 
+  /* 사용설명서 */
+  $("btnHelp").addEventListener("click", function(){ open("mHelp") });
+
   /* ── 로그인 ── */
   $("btnAdmin").addEventListener("click", function(){
     if(S.admin){ return; }
@@ -580,7 +869,7 @@
     if(v && v===String(S.pw)){
       S.admin=true; document.body.classList.add("admin");
       $("adminbar").classList.add("show");
-      close("mLogin"); render(); toast("관리자 모드로 들어왔습니다");
+      close("mLogin"); render(); syncAdminOnly(); toast("관리자 모드로 들어왔습니다");
     }else{
       toast("비밀번호가 맞지 않습니다"); $("pwIn").select();
     }
@@ -616,17 +905,20 @@
 
   /* ── 편집/추가 ── */
   var editingId=null;
-  function openEdit(rec){
+  function openEdit(rec, forcePeople){
     editingId = rec ? rec.id : null;
-    $("edTitle").textContent = rec ? "항목 수정" : "항목 추가";
-    $("edRegion").value = rec ? rec.region : (S.filter!=="전체"?S.filter:"봉담");
+    $("edTitle").textContent = rec ? "항목 수정" : (forcePeople ? "구성원 추가" : "항목 추가");
+    $("edRegion").value = rec ? rec.region : (forcePeople ? PEOPLE_REGION : (S.filter!=="전체" && S.filter!==PEOPLE_REGION ? S.filter : "봉담"));
     $("edKind").value = rec ? rec.kind : "";
     $("edMember").value = rec ? rec.member : "";
-    $("edRole").value = rec ? rec.role : "";
+    $("edPartner").value = rec ? (rec.partner||"") : "";
+    $("edVehicle").value = rec ? (rec.vehicle||"") : "";
+    $("edRole").value = rec ? rec.role : (forcePeople ? "구성원 권역표" : "");
     $("edDetail").value = rec ? rec.detail : "";
     open("mEdit"); setTimeout(function(){$("edMember").focus()},80);
   }
   $("btnAdd").addEventListener("click", function(){ openEdit(null) });
+  $("btnAddPerson").addEventListener("click", function(){ openEdit(null, true) });
   $("list").addEventListener("click", function(e){
     var ex=e.target.closest("[data-expand]");
     if(ex){ var xid=ex.getAttribute("data-expand"); if(OPEN[xid]) delete OPEN[xid]; else OPEN[xid]=1; render(); return; }
@@ -634,18 +926,18 @@
     if(ed){ var r=byId(ed.getAttribute("data-edit")); if(r) openEdit(r); }
     if(dl){
       var id=dl.getAttribute("data-del"), t=byId(id);
-      confirmBox("항목 삭제","'"+((t&&t.member)||"이 항목")+"' ("+(t?R_LABEL(t.region):"")+") 을(를) 삭제할까요?\n삭제하면 사무실 전체 화면에서 빠집니다.", function(){
+      confirmBox("항목 삭제","'" + ((t&&t.member)||"이 항목") + "' (" + (t?R_LABEL(t.region):"") + ") 을(를) 삭제할까요?\n삭제하면 사무실 전체 화면에서 빠집니다.", function(){
         persist(S.records.filter(function(x){return x.id!==id}), function(){});
       });
     }
   });
-  function byId(id){ for(var i=0;i<S.records.length;i++) if(S.records[i].id===id) return S.records[i]; return null; }
 
   $("edSave").addEventListener("click", function(){
     var r={ id: editingId||uid(),
       region:$("edRegion").value, kind:$("edKind").value.trim(),
       member:$("edMember").value.trim(), role:$("edRole").value.trim(),
-      detail:$("edDetail").value.replace(/\r/g,"") };
+      detail:$("edDetail").value.replace(/\r/g,""),
+      partner:$("edPartner").value.trim(), vehicle:$("edVehicle").value.trim() };
     if(!r.member && !r.detail){ toast("담당자나 담당 구역 중 하나는 입력해 주세요"); return; }
     var next=S.records.slice();
     if(editingId){
@@ -654,6 +946,87 @@
     }else{ next.push(r); }
     close("mEdit");
     persist(next, function(ok){});
+  });
+
+  /* ── 인라인 저장: 짝꿍 / 차량번호 ── */
+  document.addEventListener("change", function(e){
+    var t=e.target;
+    if(!t || !t.getAttribute) return;
+    if(t.hasAttribute("data-pf")){
+      var id=t.getAttribute("data-pf"), val=t.value.trim();
+      var rec=byId(id); if(!rec) return;
+      if((rec.partner||"")===val) return;
+      var old=rec.partner||"";
+      patchField(id,"partner",val).then(function(ok){
+        if(!ok && byId(id)) byId(id).partner=old;
+        toast(ok ? (val? "짝꿍: "+val+" — 저장했습니다" : "짝꿍을 비웠습니다") : "짝꿍 저장 실패");
+        refreshPeople(tabMode());
+      });
+    }else if(t.hasAttribute("data-vf")){
+      var id2=t.getAttribute("data-vf"), val2=t.value.trim();
+      var rec2=byId(id2); if(!rec2) return;
+      if((rec2.vehicle||"")===val2) return;
+      var old2=rec2.vehicle||"";
+      patchField(id2,"vehicle",val2).then(function(ok){
+        if(!ok && byId(id2)) byId(id2).vehicle=old2;
+        toast(ok ? (val2? "차량번호: "+val2+" — 저장했습니다" : "차량번호를 비웠습니다") : "차량번호 저장 실패");
+        refreshPeople(tabMode());
+      });
+    }
+  });
+  document.addEventListener("keydown", function(e){
+    var t=e.target;
+    if(e.key==="Enter" && t && t.getAttribute && (t.hasAttribute("data-pf")||t.hasAttribute("data-vf"))){
+      e.preventDefault(); t.blur();
+    }
+  });
+  function tabMode(){ return S.tab==="car" ? "car" : "partner" }
+  /* 저장 후 목록 전체를 다시 그리지 않고 인원수만 갱신(입력 중 커서 유지) */
+  function refreshPeople(mode){
+    var all=peopleList();
+    var withP=all.filter(function(p){return (p.partner||"").trim()}).length;
+    var withV=all.filter(function(p){return (p.vehicle||"").trim()}).length;
+    $("sum").innerHTML = '<span>구성원 <b>'+all.length+'</b>명</span>'+ (mode==="car"
+      ? '<span>차량 등록 <b>'+withV+'</b>명</span><span>미등록 <b>'+(all.length-withV)+'</b>명</span>'
+      : '<span>짝꿍 지정 <b>'+withP+'</b>명</span><span>미지정 <b>'+(all.length-withP)+'</b>명</span>');
+    RECSIG=JSON.stringify(S.records);
+  }
+
+  /* ── 차량 일괄 입력 ── */
+  $("btnBulk").addEventListener("click", function(){ $("bulkIn").value=""; open("mBulk"); setTimeout(function(){$("bulkIn").focus()},80); });
+  function parseBulkLine(line){
+    var s=String(line||"").trim();
+    if(!s) return null;
+    var parts=s.split(/[\t]+/).map(function(x){return x.trim()}).filter(Boolean);
+    if(parts.length<2) parts=s.split(",").map(function(x){return x.trim()}).filter(Boolean);
+    if(parts.length<2){
+      var m=s.match(/^(\S+)\s+(.+)$/);
+      if(m) return {name:m[1], value:m[2].trim()};
+      return {name:s, value:""};
+    }
+    return {name:parts[0], value:parts.slice(1).join(" ").trim()};
+  }
+  $("bulkGo").addEventListener("click", function(){
+    var lines=$("bulkIn").value.split(/\n/).map(function(x){return x.replace(/\r/g,"")}).filter(function(x){return x.trim()});
+    if(!lines.length){ toast("입력된 줄이 없습니다"); return; }
+    var ps=peopleList();
+    var miss=[], applied=0, next=S.records.map(function(r){return r});
+    lines.forEach(function(line){
+      var o=parseBulkLine(line); if(!o) return;
+      var n=cleanName(o.name), hit=null, i;
+      for(i=0;i<ps.length;i++){ if(cleanName(ps[i].member)===n){ hit=ps[i]; break; } }
+      if(!hit) for(i=0;i<ps.length;i++){ var q=cleanName(ps[i].member); if(q && (q.indexOf(n)===0||n.indexOf(q)===0)){ hit=ps[i]; break; } }
+      if(!hit){ miss.push(o.name); return; }
+      for(i=0;i<next.length;i++){ if(next[i].id===hit.id){ if((next[i].vehicle||"")!==o.value) applied++; next[i]={id:next[i].id,region:next[i].region,member:next[i].member,kind:next[i].kind,role:next[i].role,detail:next[i].detail,partner:next[i].partner||"",vehicle:o.value}; break; } }
+    });
+    if(!applied && miss.length){ toast("일치하는 구성원이 없습니다: "+miss.join(", ")); return; }
+    close("mBulk");
+    persist(next, function(ok){
+      if(miss.length) toast(applied+"건 저장 · 이름 미확인 "+miss.length+"건("+miss.slice(0,3).join(", ")+(miss.length>3?" 외":"")+")");
+    });
+    if(miss.length) setTimeout(function(){
+      confirmBox("이름을 찾지 못한 줄", miss.join("\n")+"\n\n위 이름은 구성원 목록에 없어 건너뛰었습니다.\n[+ 구성원 추가]로 먼저 등록한 뒤 다시 시도해 주세요.", function(){});
+    }, 400);
   });
 
   /* ── 확인 모달 ── */
