@@ -334,7 +334,7 @@
       }, function(err){
         S.dbOK=false; S.db=null; setDb("off","저장 안 됨(오프라인)"); render();
       });
-      S.db.child(".info/connected").on("value", function(s){
+      firebase.database().ref(".info/connected").on("value", function(s){
         setDb(s.val()?"on":"wait", s.val()?"실시간 공유 중":"연결 중…");
       });
       setDb("wait","연결 중…");
