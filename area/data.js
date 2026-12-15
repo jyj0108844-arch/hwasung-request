@@ -20,7 +20,7 @@ window.AREA_DEFAULT_RECORDS = [
   {id:"c15", region:"구성원권역", member:"이승윤", kind:"", role:"구성원 권역표", detail:"향남읍, 방축리, 백토리, 상두리, 상신리, 화리현리, 구문천리, 증거리, 도이리, 송곡리, 오리, 길성리, 갈천리, 관리, 동오리, 수직리, 하갈리",partner:"이성수",vehicle:""},
   {id:"c16", region:"구성원권역", member:"이성수", kind:"", role:"구성원 권역표", detail:"향남읍 발안리, 장짐리, 제암리, 평리, 행정리",partner:"이승윤",vehicle:""},
   {id:"c17", region:"구성원권역", member:"지시형", kind:"IP·CA", role:"구성원 권역표", detail:"양감면(CA, IP등록)",partner:"",vehicle:""},
-  {id:"c18", region:"기업·AM", member:"이정호", kind:"IP·CA", role:"구성원 권역표", detail:"팔탄면(CA, IP등록)",partner:"",vehicle:""},
+  {id:"c18", region:"구성원권역", member:"이정호", kind:"IP·CA", role:"구성원 권역표", detail:"팔탄면(CA, IP등록)",partner:"",vehicle:""},
   {id:"c19", region:"구성원권역", member:"최민호", kind:"", role:"구성원 권역표", detail:"비봉면, 매송면, 새솔동, 남양읍 일부(문호리, 수화리, 북양리, 송림리, 시리, 신외리, 원천리, 장전리)",partner:"이창수",vehicle:""},
   {id:"c20", region:"구성원권역", member:"이창수", kind:"", role:"구성원 권역표", detail:"송산면, 서신면, 마도면",partner:"김동일",vehicle:""},
   {id:"c21", region:"구성원권역", member:"김동일", kind:"", role:"구성원 권역표", detail:"남양읍 남양리 무송리 신남리 온석리 안석리 장덕리 활초리",partner:"이창수",vehicle:""},
@@ -62,6 +62,10 @@ window.AREA_DEFAULT_RECORDS = [
    detail:"남양 외곽"},
   {id:"g06", region:"기업·AM", member:"이주현AM", kind:"AM", role:"AM",
    detail:"봉담 외곽"},
+  {id:"g07", region:"기업·AM", member:"이정호AM", kind:"AM", role:"AM",
+   detail:"팔탄면(CA, IP등록)"},
+  {id:"g08", region:"기업·AM", member:"이지훈AM", kind:"AM", role:"AM",
+   detail:"[금광 E.P-BOX · FTTX] 비전탑오피스텔, 원동우주마루, 가장행복주택, 가장경기행복주택"},
 
   /* ───────── 5) 향남 ───────── */
   {id:"d01", region:"향남", member:"황대석", kind:"HFC·FTTX", role:"HFC 우정·조암/상신리·구문천리(ONU) / FTTX 향남 일부",
@@ -90,10 +94,8 @@ window.AREA_DEFAULT_RECORDS = [
    detail:"[FTTX] 오산세교휴먼시아5/6/7/19(수청오산대역엑트루)단지(삼미마을), 호반테리움, 수청삼익(FTTH), 수청주공, 오산세교자이(B-5), 내삼미동생양옥가, 외삼미동더샵파크시티, 수청오산대역센트럴시티, 리버빌(=은계삼성리버빌), 은계주공, 서교행복주택, 세마롯데캐슬, 궐동모아미래도, 세교동세마역현대프리미어캠퍼스(설치안됨)\n[HFC·ONU] 외삼미동, 금암동"},
   {id:"e07", region:"오산", member:"조민석", kind:"HFC·FTTX", role:"HFC 오산 일부 / FTTX 오산 일부·세교단지일부",
    detail:"[HFC] 궐동, 수청동, 청학동, 은계동, 탑동, 내삼미동, 세교동\n[FTTX] 궐동 파라다이스5/6차(ONU빌라단지), 오산세교휴먼시아3/4단지, 청학행복주택(청학동), 궐동호반써밋라포레(공동), 궐동호반써밋라센트(공동), 탑리국민주택, 탑동세교한신더휴, 궐동중흥S클래스에듀파크(공동), 탑동세교우미린, 궐동세교파라곤, 가수동현대테라타워"},
-  {id:"e08", region:"기업·AM", member:"이지훈", kind:"HFC·FTTX", role:"HFC 오산 일부 / FTTX 오산 일부 (AM)",
+  {id:"e08", region:"오산", member:"이지훈", kind:"HFC·FTTX", role:"HFC 오산 일부 / FTTX 오산 일부 (AM)",
    detail:"[HFC] 오산동, 원동, 갈곶동, 부산동, 서랑동, 가장동, 지곶동"},
-  {id:"e09", region:"기업·AM", member:"이지훈(AM)", kind:"금광 E.P-BOX", role:"금광 E.P-BOX",
-   detail:"[FTTX] 비전탑오피스텔, 원동우주마루, 가장행복주택, 가장경기행복주택"},
 
   /* ───────── 7) 병점·양산 ───────── */
   {id:"f01", region:"병점·양산", member:"김순신", kind:"FTTX", role:"FTTX 병점/태안/양산 일부",
