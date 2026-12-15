@@ -193,8 +193,8 @@
     </div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-tab="area">🗺️ 권역 검색</button>
-      <button class="tab" data-tab="partner">🤝 대체근무자(짝꿍)</button>
-      <button class="tab" data-tab="car">🚗 회사차량번호</button>
+      <button class="tab" data-tab="partner">🤝 대체근무자(짝꿍)<span class="n" id="nPartner"></span></button>
+      <button class="tab" data-tab="car">🚗 회사차량번호<span class="n" id="nCar"></span></button>
     </div>
     <div class="searchrow">
       <div class="searchbox">
@@ -223,7 +223,7 @@
     <div class="hint">수정·추가하면 Firebase에 저장되어 사무실 다른 직원 화면에도 바로 반영됩니다. 비밀번호를 바꾸면 <b>다음 접속부터 새 비밀번호</b>로 인증됩니다.<br>저장 위치: <b id="storepath">확인 중</b></div>
   </div>
 
-  <div class="admhint">관리자 모드입니다. 🤝 짝꿍 · 🚗 차량번호 탭에서는 각 줄의 <b>칸에 바로 입력</b>하고 <b>엔터</b>를 누르거나 다른 곳을 누르면 그 자리에서 저장됩니다.</div>
+  <div class="admhint">관리자 모드입니다. 🤝 짝꿍 · 🚗 차량번호 탭에서는 각 줄의 <b>칸에 바로 입력</b>하고 <b>엔터</b>를 누르거나 다른 곳을 누르면 그 자리에서 저장됩니다(전 구성원).</div>
 
   <div class="sum" id="sum"></div>
 
@@ -234,7 +234,7 @@
 
   <div class="list" id="list"></div>
   <div style="margin:22px 2px 0;font-size:12.5px;color:#7b8ca3;line-height:1.7">
-    화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산), 구성원 권역표 짝꿍(2026-12-15)<br>
+    화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산), 구성원 권역표 짝꿍(2026-12-15) · 짝꿍·차량번호는 <b>전 구성원 1인 1행</b>(중복 권역 합침)<br>
     <a href="../" style="color:#1456d8;font-weight:700;text-decoration:none">↔ 장비·자재 불출요청 웹앱 열기</a>
   </div>
 </main>
@@ -366,15 +366,16 @@
       </ul>
 
       <h4>🤝 2. 대체근무자(짝꿍) 탭</h4>
-      <p>화면 위 <span class="kbd">🤝 대체근무자(짝꿍)</span> 탭을 누르면 <b>구성원 전체의 짝꿍 리스트</b>가 한눈에 나옵니다. 이름·권역명·짝꿍 이름으로 검색할 수 있고, 짝꿍이 없는 사람은 <b>미지정</b>으로 표시됩니다.</p>
+      <p>화면 위 <span class="kbd">🤝 대체근무자(짝꿍)</span> 탭을 누르면 <b>전 구성원의 짝꿍 리스트</b>가 한눈에 나옵니다. 구성원 권역표 21명뿐 아니라 봉담·남양·향남·오산·병점·양산·기업·AM 담당자까지 모두 나오고, <b>같은 사람이 여러 권역에 걸쳐 있으면 1인 1행으로 합쳐서</b> 보여 줍니다(이름 옆에 소속 권역 표시). 이름·권역명·짝꿍 이름으로 검색할 수 있고, 짝꿍이 없는 사람은 <b>미지정</b>으로 표시됩니다.</p>
 
       <h4>🚗 3. 회사차량번호 탭</h4>
-      <p><span class="kbd">🚗 회사차량번호</span> 탭을 누르면 구성원별 <b>회사 차량번호 리스트</b>가 나옵니다. <b>이름</b>이나 <b>차량번호 일부</b>로 검색할 수 있고, 아직 번호를 넣지 않은 사람은 <b>미등록</b>으로 표시됩니다.</p>
+      <p><span class="kbd">🚗 회사차량번호</span> 탭을 누르면 <b>전 구성원의 회사 차량번호 리스트</b>가 나옵니다(짝꿍 탭과 같은 사람 순서·1인 1행). <b>이름</b>이나 <b>차량번호 일부</b>로 검색할 수 있고, 아직 번호를 넣지 않은 사람은 <b>미등록</b>으로 표시됩니다.</p>
 
       <h4>🔧 4. 관리자 수정 및 실시간 공유</h4>
       <p>오른쪽 위 <span class="kbd">관리자</span> 버튼을 누르고 <b>관리자 비밀번호</b>를 넣으면 관리자 모드가 열립니다.</p>
       <ul>
-        <li><b>짝꿍·차량번호</b>: 🤝·🚗 탭의 각 줄 <b>칸에 바로 입력</b>하고 <b>엔터</b>(또는 다른 곳 누르기) → 즉시 저장. 칸을 비우면 삭제됩니다.</li>
+        <li><b>짝꿍·차량번호</b>: 🤝·🚗 탭의 각 줄 <b>칸에 바로 입력</b>하고 <b>엔터</b>(또는 다른 곳 누르기) → 즉시 저장. 칸을 비우면 삭제됩니다. 21명뿐 아니라 <b>전 구성원 누구나</b> 같은 방식으로 넣을 수 있습니다.</li>
+        <li><b>권역이 여러 개인 구성원</b>: 1인 1행으로 보이고, 수정은 그 구성원의 권역표 기록에 저장됩니다. 한 권역만 빠지게 하려면 권역 검색 탭에서 해당 줄을 지우면 됩니다(삭제 버튼은 권역이 한 개인 구성원에만 나옵니다).</li>
         <li><b>권역·매니저 수정</b>: 각 카드의 <b>수정 / 삭제</b>, 위쪽 <b>+ 항목 추가</b>·<b>+ 구성원 추가</b>.</li>
         <li><b>차량번호 일괄 입력</b>: <b>📋 차량 일괄 입력</b>에 엑셀에서 복사한 「이름  차량번호」 줄을 붙여 넣으면 한 번에 등록됩니다.</li>
         <li><b>비밀번호 변경</b>: <b>🔑 비밀번호 변경</b>에서 새 비밀번호를 두 번 입력하면 다음 접속부터 적용됩니다.</li>
@@ -435,6 +436,9 @@
     partner:"예) 김동준, 임대규, 진안동",
     car:"예) 김동준, 1234, 경기"
   };
+  /* 구성원 1인 1행 인덱스용 상수 (첫 렌더 전에 준비) */
+  var REGION_ORDER=["구성원권역","봉담","남양","향남","오산","병점·양산","기업·AM"];
+  var PLACEHOLDER_NAME=/^(미지정|공동맵핑|공동매핑)$/;
 
   var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",tab:"area",
     db:null,dbOK:false,local:false,src:"default",store:NODE};
@@ -598,17 +602,73 @@
   function tokens(){ return (S.q||"").trim().split(/\s+/).filter(Boolean); }
   function R_LABEL(x){ return REGION_LABEL[x]||x; }
   function byId(id){ for(var i=0;i<S.records.length;i++) if(S.records[i].id===id) return S.records[i]; return null; }
+  /* 구성원 권역표(구성원권역) 기록 */
   function peopleList(){ return S.records.filter(function(r){return r.region===PEOPLE_REGION}) }
 
-  /* 이름으로 구성원 표 행 찾기 (AM·(AM) 접미사 무시) */
+  /* 이름 정규화: 공백·AM 접미사(AM/(AM)) 무시 */
   function cleanName(n){ return norm(n).replace(/\(am\)$/,"").replace(/am$/,"") }
-  function personByName(name){
+
+  /* ── 전 구성원 1인 1행 인덱스 ──
+     모든 권역 기록에서 이름 기준으로 중복을 합친다(권역이 여러 개인 구성원은 한 줄).
+     대표 기록(lead)은 구성원권역 → 지역 순서대로 고르고, 짝꿍·차량번호는 그 대표 기록에 저장한다. */
+  function isPersonName(n){
+    var s=String(n==null?"":n).trim();
+    if(!s) return false;
+    if(PLACEHOLDER_NAME.test(s.replace(/\s+/g,""))) return false;
+    if(/^[(\[（].*[)\]）]$/.test(s)) return false; /* (미지정) 같은 자리표시 */
+    return true;
+  }
+  function regionRank(rg){ var i=REGION_ORDER.indexOf(rg); return i<0?99:i }
+  function peopleIndex(){
+    var map={}, list=[];
+    S.records.forEach(function(r){
+      if(!isPersonName(r.member)) return;
+      var k=cleanName(r.member); if(!k) return;
+      var e=map[k];
+      if(!e){ e=map[k]={key:k, member:r.member, ids:[], recs:[], lead:r}; list.push(e); }
+      e.ids.push(r.id); e.recs.push(r);
+      if(regionRank(r.region)<regionRank(e.lead.region)) e.lead=r;
+    });
+    list.forEach(function(e){
+      var regs=[], seen={};
+      e.recs.forEach(function(r){
+        var lb=R_LABEL(r.region);
+        if(!seen[lb]){ seen[lb]=1; regs.push(lb) }
+      });
+      e.regions=regs;
+      e.memberRaw=e.lead.member;
+      /* 이름 끝의 AM·(AM) 표기는 권역 구분이므로 1인 1행 이름에서는 뗀다 */
+      e.member=String(e.lead.member||"").replace(/\s*[\(（]?\s*AM\s*[\)）]?\s*$/i,"").trim()||e.lead.member;
+      e.partner=(e.lead.partner||"").trim();
+      e.vehicle=(e.lead.vehicle||"").trim();
+      e.detail=(e.lead.detail||"").trim();
+      e.hay=norm([e.member,e.regions.join(" "),e.partner,e.vehicle,
+        e.recs.map(function(r){return [r.detail,r.role,r.kind].join(" ")}).join(" ")].join(" "));
+    });
+    list.sort(function(a,b){
+      var ra=regionRank(a.lead.region), rb=regionRank(b.lead.region);
+      if(ra!==rb) return ra-rb;
+      return S.records.indexOf(a.lead)-S.records.indexOf(b.lead);
+    });
+    return {list:list, map:map};
+  }
+
+  /* 이름으로 구성원 찾기 (전 구성원, AM·(AM) 접미사 무시) */
+  function personByName(name, idx){
     var n=cleanName(name); if(!n) return null;
-    var ps=peopleList(), i, q;
-    for(i=0;i<ps.length;i++){ if(norm(ps[i].member)===norm(name)) return ps[i]; }
-    for(i=0;i<ps.length;i++){ q=cleanName(ps[i].member); if(q && q===n) return ps[i]; }
-    for(i=0;i<ps.length;i++){ q=cleanName(ps[i].member); if(q && q.length>1 && (q.indexOf(n)===0||n.indexOf(q)===0)) return ps[i]; }
+    var ix=idx||peopleIndex(), i;
+    if(ix.map[n]) return ix.map[n];
+    var ps=ix.list;
+    for(i=0;i<ps.length;i++){ if(ps[i].key && (ps[i].key.indexOf(n)===0||n.indexOf(ps[i].key)===0)) return ps[i]; }
     return null;
+  }
+  /* 한 기록의 구성원이 실제로 가진 값 (대표 기록이 비어 있으면 다른 권역 기록 값) */
+  function personVal(rec, field){
+    var key=cleanName(rec && rec.member); if(!key) return (rec&&rec[field])||"";
+    var e=peopleIndex().map[key]; if(!e) return (rec&&rec[field])||"";
+    if((e.lead[field]||"").trim()) return e.lead[field];
+    for(var i=0;i<e.recs.length;i++){ if((e.recs[i][field]||"").trim()) return e.recs[i][field]; }
+    return "";
   }
 
   function fmtDate(ts){
@@ -686,8 +746,11 @@
     $("q").placeholder = PLACEHOLDER[S.tab] || PLACEHOLDER.area;
     $("upd").textContent = S.updatedAt ? "최근 수정 "+fmtDate(S.updatedAt) : (S.src==="db"?"서버 데이터":"기본 데이터");
 
-    /* 이름 자동완성 목록 */
-    var dl=$("dlPeople"); if(dl) dl.innerHTML = peopleList().map(function(p){return '<option>'+esc(p.member)+'</option>'}).join("");
+    /* 이름 자동완성 목록 · 탭 인원수 (전 구성원) */
+    var ixp=peopleIndex();
+    var dl=$("dlPeople"); if(dl) dl.innerHTML = ixp.list.map(function(p){return '<option>'+esc(p.member)+'</option>'}).join("");
+    if($("nPartner")) $("nPartner").textContent = ixp.list.length;
+    if($("nCar")) $("nCar").textContent = ixp.list.length;
 
     if(S.tab==="area") renderArea(); else renderPeople(S.tab);
     RECSIG=JSON.stringify(S.records);
@@ -705,9 +768,10 @@
     var rows=S.records.filter(function(r){return passArea(r,tk)});
     if(tk.length) rows.sort(function(a,b){return scoreArea(b,tk)-scoreArea(a,tk)});
 
-    var pp=peopleList().length, pv=peopleList().filter(function(p){return p.partner}).length;
-    var cv=peopleList().filter(function(p){return p.vehicle}).length;
-    $("sum").innerHTML = '<span>구성원 <b>'+pp+'</b>명</span><span>🤝 짝꿍 지정 <b>'+pv+'</b>명</span><span>🚗 차량 등록 <b>'+cv+'</b>명</span>';
+    var pidx=peopleIndex();
+    var pp=pidx.list.length, pv=pidx.list.filter(function(p){return p.partner}).length;
+    var cv=pidx.list.filter(function(p){return p.vehicle}).length;
+    $("sum").innerHTML = '<span>전 구성원 <b>'+pp+'</b>명</span><span>🤝 짝꿍 지정 <b>'+pv+'</b>명</span><span>🚗 차량 등록 <b>'+cv+'</b>명</span>';
     $("count").innerHTML = "<b>"+rows.length+"</b>건"+(tk.length?" · 검색어 <b>"+esc(S.q)+"</b>":"");
     $("filterinfo").textContent = S.filter==="전체" ? "전체 권역" : R_LABEL(S.filter);
 
@@ -720,7 +784,7 @@
     L.innerHTML = rows.map(function(r){
       var k=r.kind?('<span class="'+badgeClass(r.kind)+'">'+esc(r.kind)+'</span>'):"";
       var acts = '<div class="acts"><button class="btn sm" data-edit="'+esc(r.id)+'">수정</button><button class="btn sm red" data-del="'+esc(r.id)+'">삭제</button></div>';
-      var info=personByName(r.member);
+      var info=personByName(r.member, pidx);
       var kv="";
       if(info && ((info.partner||"").trim() || (info.vehicle||"").trim())){
         kv='<div class="kv">'+
@@ -761,13 +825,12 @@
     return tk.every(function(t){ var nt=norm(t); return nt==="" || n.indexOf(nt)>-1; });
   }
 
-  /* ── 짝꿍 / 차량번호 목록 ── */
+  /* ── 짝꿍 / 차량번호 목록 (전 구성원 1인 1행) ── */
   function renderPeople(mode){
-    var tk=tokens(), all=peopleList();
+    var tk=tokens(), idx=peopleIndex(), all=idx.list;
     var rows=all.filter(function(p){
       if(!tk.length) return true;
-      var n=norm([p.member,p.detail,p.partner,p.vehicle].join(" "));
-      return tk.every(function(t){ var nt=norm(t); return nt===""||n.indexOf(nt)>-1 });
+      return tk.every(function(t){ var nt=norm(t); return nt===""||p.hay.indexOf(nt)>-1 });
     });
     if(tk.length){
       rows.sort(function(a,b){
@@ -785,15 +848,15 @@
       });
     }
 
-    var withP=all.filter(function(p){return (p.partner||"").trim()}).length;
-    var withV=all.filter(function(p){return (p.vehicle||"").trim()}).length;
-    $("sum").innerHTML = '<span>구성원 <b>'+all.length+'</b>명</span>'+
+    var withP=all.filter(function(p){return p.partner}).length;
+    var withV=all.filter(function(p){return p.vehicle}).length;
+    $("sum").innerHTML = '<span>전 구성원 <b>'+all.length+'</b>명</span>'+
       (mode==="partner"
         ? '<span>짝꿍 지정 <b>'+withP+'</b>명</span><span>미지정 <b>'+(all.length-withP)+'</b>명</span>'
         : '<span>차량 등록 <b>'+withV+'</b>명</span><span>미등록 <b>'+(all.length-withV)+'</b>명</span>');
 
     $("count").innerHTML = "<b>"+rows.length+"</b>명"+(tk.length?" · 검색어 <b>"+esc(S.q)+"</b>":"");
-    $("filterinfo").textContent = mode==="partner" ? "🤝 대체근무자(짝꿍) 리스트" : "🚗 회사차량번호 리스트";
+    $("filterinfo").textContent = mode==="partner" ? "🤝 대체근무자(짝꿍) 리스트 · 전 구성원" : "🚗 회사차량번호 리스트 · 전 구성원";
 
     var L=$("list");
     L.className="plist";
@@ -802,23 +865,26 @@
       return;
     }
     L.innerHTML = rows.map(function(p){
-      var acts='<div class="pacts"><button class="btn sm" data-edit="'+esc(p.id)+'">수정</button>'+
-        '<button class="btn sm red" data-del="'+esc(p.id)+'">삭제</button></div>';
+      var id=p.lead.id;
+      /* 삭제는 이 기록을 지우는 것이므로, 여러 권역에 걸친 구성원은 권역 검색 탭에서 지운다 */
+      var acts='<div class="pacts"><button class="btn sm" data-edit="'+esc(id)+'">수정</button>'+
+        (p.ids.length===1 ? '<button class="btn sm red" data-del="'+esc(id)+'">삭제</button>' : '')+'</div>';
       var right;
       if(mode==="partner"){
-        var pv=(p.partner||"").trim();
-        var inp = '<input class="inline-in" data-pf="'+esc(p.id)+'" list="dlPeople" value="'+esc(pv)+'" placeholder="짝꿍 이름" autocomplete="off">';
+        var pv=p.partner;
+        var inp = '<input class="inline-in" data-pf="'+esc(id)+'" list="dlPeople" value="'+esc(pv)+'" placeholder="짝꿍 이름" autocomplete="off">';
         var disp = pv ? '<span class="ppartner">'+hl(pv,tk)+'</span>' : '<span class="pnone">미지정</span>';
         right = '<span class="adm-only" style="display:none">'+inp+'</span>'+disp;
       }else{
-        var vv=(p.vehicle||"").trim();
-        var inp = '<input class="inline-in platein" data-vf="'+esc(p.id)+'" value="'+esc(vv)+'" placeholder="예) 12가3456" autocomplete="off">';
+        var vv=p.vehicle;
+        var inp = '<input class="inline-in platein" data-vf="'+esc(id)+'" value="'+esc(vv)+'" placeholder="예) 12가3456" autocomplete="off">';
         var dispv = vv ? '<span class="plate">'+hl(vv,tk)+'</span>' : '<span class="plate none">미등록</span>';
         right = '<span class="adm-only" style="display:none">'+inp+'</span>'+dispv;
       }
-      return '<article class="card prow" data-pid="'+esc(p.id)+'">'+
-        '<div class="pl"><div class="who">'+hl(p.member||"(미지정)",tk)+'</div>'+
-          '<div class="pmeta">'+hl(p.detail||"권역 미등록",tk)+'</div></div>'+
+      var regs=p.regions.map(function(g){return '<span class="reg">'+esc(g)+'</span>'}).join(" ");
+      return '<article class="card prow" data-pid="'+esc(id)+'">'+
+        '<div class="pl"><div class="who">'+hl(p.member||"(미지정)",tk)+(regs?' '+regs:"")+'</div>'+
+          '<div class="pmeta">'+hl(p.detail||"담당 구역 미등록",tk)+'</div></div>'+
         '<div class="pr">'+right+'</div>'+acts+'</article>';
     }).join("");
     syncAdminOnly();
@@ -917,8 +983,8 @@
     $("edRegion").value = rec ? rec.region : (forcePeople ? PEOPLE_REGION : (S.filter!=="전체" && S.filter!==PEOPLE_REGION ? S.filter : "봉담"));
     $("edKind").value = rec ? rec.kind : "";
     $("edMember").value = rec ? rec.member : "";
-    $("edPartner").value = rec ? (rec.partner||"") : "";
-    $("edVehicle").value = rec ? (rec.vehicle||"") : "";
+    $("edPartner").value = rec ? personVal(rec,"partner") : "";
+    $("edVehicle").value = rec ? personVal(rec,"vehicle") : "";
     $("edRole").value = rec ? rec.role : (forcePeople ? "구성원 권역표" : "");
     $("edDetail").value = rec ? rec.detail : "";
     open("mEdit"); setTimeout(function(){$("edMember").focus()},80);
@@ -950,6 +1016,15 @@
       var i=next.findIndex(function(x){return x.id===editingId});
       if(i>=0) next[i]=r; else next.push(r);
     }else{ next.push(r); }
+    /* 같은 구성원이 다른 권역에도 등록돼 있으면 짝꿍·차량번호를 함께 맞춰 1인 1행 값이 어긋나지 않게 한다 */
+    var key=cleanName(r.member);
+    if(key){
+      next = next.map(function(x){
+        if(x.id===r.id || cleanName(x.member)!==key) return x;
+        return {id:x.id, region:x.region, member:x.member, kind:x.kind, role:x.role, detail:x.detail,
+                partner:r.partner, vehicle:r.vehicle};
+      });
+    }
     close("mEdit");
     persist(next, function(ok){});
   });
@@ -989,10 +1064,10 @@
   function tabMode(){ return S.tab==="car" ? "car" : "partner" }
   /* 저장 후 목록 전체를 다시 그리지 않고 인원수만 갱신(입력 중 커서 유지) */
   function refreshPeople(mode){
-    var all=peopleList();
-    var withP=all.filter(function(p){return (p.partner||"").trim()}).length;
-    var withV=all.filter(function(p){return (p.vehicle||"").trim()}).length;
-    $("sum").innerHTML = '<span>구성원 <b>'+all.length+'</b>명</span>'+ (mode==="car"
+    var all=peopleIndex().list;
+    var withP=all.filter(function(p){return p.partner}).length;
+    var withV=all.filter(function(p){return p.vehicle}).length;
+    $("sum").innerHTML = '<span>전 구성원 <b>'+all.length+'</b>명</span>'+ (mode==="car"
       ? '<span>차량 등록 <b>'+withV+'</b>명</span><span>미등록 <b>'+(all.length-withV)+'</b>명</span>'
       : '<span>짝꿍 지정 <b>'+withP+'</b>명</span><span>미지정 <b>'+(all.length-withP)+'</b>명</span>');
     RECSIG=JSON.stringify(S.records);
@@ -1015,15 +1090,22 @@
   $("bulkGo").addEventListener("click", function(){
     var lines=$("bulkIn").value.split(/\n/).map(function(x){return x.replace(/\r/g,"")}).filter(function(x){return x.trim()});
     if(!lines.length){ toast("입력된 줄이 없습니다"); return; }
-    var ps=peopleList();
+    var ps=peopleIndex().list, all=peopleIndex().map;
     var miss=[], applied=0, next=S.records.map(function(r){return r});
     lines.forEach(function(line){
       var o=parseBulkLine(line); if(!o) return;
-      var n=cleanName(o.name), hit=null, i;
-      for(i=0;i<ps.length;i++){ if(cleanName(ps[i].member)===n){ hit=ps[i]; break; } }
-      if(!hit) for(i=0;i<ps.length;i++){ var q=cleanName(ps[i].member); if(q && (q.indexOf(n)===0||n.indexOf(q)===0)){ hit=ps[i]; break; } }
+      var n=cleanName(o.name), hit=all[n]||null, i;
+      if(!hit){ for(i=0;i<ps.length;i++){ var q=ps[i].key; if(q && (q.indexOf(n)===0||n.indexOf(q)===0)){ hit=ps[i]; break; } } }
       if(!hit){ miss.push(o.name); return; }
-      for(i=0;i<next.length;i++){ if(next[i].id===hit.id){ if((next[i].vehicle||"")!==o.value) applied++; next[i]={id:next[i].id,region:next[i].region,member:next[i].member,kind:next[i].kind,role:next[i].role,detail:next[i].detail,partner:next[i].partner||"",vehicle:o.value}; break; } }
+      var changed=false;
+      hit.ids.forEach(function(id){
+        for(var j=0;j<next.length;j++){ if(next[j].id===id){
+          if((next[j].vehicle||"")!==o.value) changed=true;
+          next[j]={id:next[j].id,region:next[j].region,member:next[j].member,kind:next[j].kind,role:next[j].role,detail:next[j].detail,partner:next[j].partner||"",vehicle:o.value};
+          break;
+        } }
+      });
+      if(changed) applied++;
     });
     if(!applied && miss.length){ toast("일치하는 구성원이 없습니다: "+miss.join(", ")); return; }
     close("mBulk");
