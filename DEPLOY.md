@@ -15,14 +15,20 @@
 - Realtime Database URL: `https://hwasung-request-default-rtdb.asia-southeast1.firebasedatabase.app`
   - 리전 **asia-southeast1(싱가포르)** — Realtime Database는 서울 리전 선택지가 없다.
 - 웹 앱 등록: 닉네임 `화성지점 불출요청`, appId `1:281650345235:web:7c59e53122941acba556e6`
-- 보안 규칙(만료 없음, 콘솔 ⚙ 규칙 탭에서 수정):
+- 보안 규칙(2026-12-19 콘솔 규칙 탭에서 게시, 만료 없음):
   ```json
-  { "rules": { ".read": true, "items": { ".write": true }, "config": { ".write": true } } }
+  {
+    "rules": {
+      "items": { ".read": "auth != null", ".write": "auth != null" },
+      "config": { ".read": "auth != null", ".write": "auth != null" },
+      "hwasung_area_v1": { ".read": "auth != null", ".write": "auth != null" }
+    }
+  }
   ```
-  읽기는 전체 공개(매니저가 로그인 없이 봄), 쓰기는 `items`·`config` 두 경로만 허용. 앱은 관리자 비밀번호를 통과해야만 그 경로에 쓴다. **주의: 루트(`/`)에는 쓰기 권한이 없다 — 앱에서 `ref().update(...)` 같은 루트 다중경로 쓰기를 하면 거부된다. 반드시 `ref().child("items")`처럼 경로 단위로 쓸 것.**
+  루트 개방(`.read: true`)을 없앴다. 두 앱은 페이지를 열면 Firebase Authentication **익명 로그인**으로 자동 로그인(사용자에게 별도 로그인 화면 없음)하고, 인증된 세션에서만 `items`·`config`·`hwasung_area_v1`을 읽고 쓴다. 인증 없이 REST로 읽으면 401(Permission denied). 앱은 관리자 비밀번호를 통과해야만 화면에서 쓸 수 있다. **주의: 루트(`/`)에는 읽기·쓰기 권한이 없다 — 앱에서 `ref().update(...)` 같은 루트 다중경로 읽기/쓰기를 하면 거부된다. 반드시 `ref().child("items")`처럼 경로 단위로 쓸 것.**
 - DB 구조: `items` = 품목 배열(3탭 → 소분류 → 품목), `config/pw` = 관리자 비밀번호(변경했을 때만 생김, 없으면 코드 기본값 0404)
 - 첫 접속 시 DB가 비어 있으면 앱이 기본 129개 품목을 자동으로 올린다(자동 초기화).
-- 클라이언트 구성: Firebase compat SDK 10.12.2(app/database) CDN 로드. `onValue` 실시간 리스너로 다른 기기 수정이 열려 있는 화면에 바로 반영된다. 인터넷·CDN 문제로 DB에 못 붙으면 localStorage 캐시(키 `hw_items_v1`)와 기본값으로 그대로 동작한다.
+- 클라이언트 구성: Firebase compat SDK 10.12.2(app/auth/database) CDN 로드. `auth-compat`의 `signInAnonymously()`로 익명 인증을 마친 뒤(auth 상태 변경 콜백) DB 리스너를 붙인다. `onValue` 실시간 리스너로 다른 기기 수정이 열려 있는 화면에 바로 반영된다. 인터넷·CDN 문제나 익명 인증 실패 시에는 DB를 붙이지 않고 localStorage 캐시(키 `hw_items_v1`)와 기본값으로 그대로 동작한다(온라인 이벤트가 오면 익명 인증 재시도).
 - 관리자 화면 상단에 연결 상태 표시: 초록 `공용 DB 연결됨` / 빨강 `공용 DB 연결 안 됨 — 이 기기에만 저장됩니다`.
 - 무료 한도: 저장 1GB, 다운로드 10GB/월. 페이지 한 번 열 때 약 15KB → 50명이 하루 10번 열어도 월 250MB 수준이라 무료 범위 안.
 
@@ -34,6 +40,7 @@
 - B톡·카카오톡은 미리보기를 캐시하므로, 이미 공유한 링크는 예전처럼 보일 수 있다. 새 링크(뒤에 `?v=2` 등)로 보내면 새 카드가 뜬다.
 
 ## 변경 기록
+- 2026-12-19 06:56 KST — **Firebase 보안 규칙 정리(익명 인증 도입).** Firebase Authentication에서 익명(Anonymous) 로그인 사용 설정. `index.html`·`area/index.html`에 `firebase-auth-compat.js`(10.12.2)를 추가하고 페이지 로드 시 `firebase.auth().signInAnonymously()` → `onAuthStateChanged`에서 사용자가 확인된 뒤에만 DB(`.info/connected`·`config/pw`·`items` / `hwasung_area_v1`·`config/area_v1`) 리스너를 붙이도록 `initDB()`를 `initDB()`(인증)+`startDB()`(DB 연결)로 분리. 익명 인증 실패·오프라인이면 기존처럼 localStorage 캐시로 동작하고 `online` 이벤트에서 재시도. Realtime Database 규칙을 루트 개방에서 경로별 `auth != null`로 교체·게시. 커밋 `aee3006`. 라이브 검증: 두 페이지 모두 익명 uid 발급·`공용 DB 연결됨`/`실시간 공유 중` 표시, 품목 3탭 125개·권역 62건 정상 표시, 콘솔 경고 배너 없음. 인증 없는 REST 조회 `items`·`config`·루트 모두 401, 새 익명 토큰 REST 조회 200.
 - 2026-12-09 15:30 KST — **관리자 모드 품목 순서 변경(▲/▼) 추가.** 관리자 화면의 각 품목 줄에 `▲`/`▼` 버튼을 넣어 같은 소분류 안에서 순서를 한 칸씩 옮길 수 있다(맨 위 `▲`·맨 아래 `▼`는 비활성). 누르면 바로 `save()`를 타서 localStorage와 DB `items`에 저장되고, 열려 있는 매니저 화면에도 실시간 반영된다. 목록을 다시 그려도 스크롤 위치는 유지된다(긴 소분류 33개에서 확인). 좁은 화면(400px 이하)에서는 버튼 폭·글자 크기를 줄이고 품목명은 `min-width:0`으로 줄바꿈되게 해 가로 넘침이 없다(360px 폭 실측: 줄 넘침 0, 버튼 33×44px). 관리자 사용법에 "▲/▼ 버튼으로 목록 순서를 바꿀 수 있습니다" 한 줄 추가. 기존 기능(비밀번호 0404, DB 연동, 매니저 사용법, B톡 복사, OG 메타)은 그대로. MD5 6553576d294b384f90881167ea08f6f3, 35,172 bytes.
 - 2026-12-09 14:22 KST — **OG 미리보기 이미지·제목 추가.** `og-image.png` 신규, `<head>`에 og/twitter 메타 태그 추가(제목·설명·1200×630 이미지). 화면·기능 변화 없음. MD5 8173c1814fd422432c11981d40659221, 33,461 bytes.
 - 2026-12-09 13:35 KST — **공용 DB(Firebase Realtime Database) 연결.** 관리자 추가·수정·삭제·소분류 관리·기본값 복원·비밀번호 변경이 DB에 저장되고 `DB에 저장되었습니다` 안내가 뜬다. 다른 기기 수정이 실시간 반영. 관리자 사용법의 "현재 기기에만 저장됩니다" 문구를 공용 DB 안내로 교체. DB 쓰기를 `items` 경로 단위로 분리(루트 다중경로 쓰기는 규칙에 막혀 실패했다). MD5 332397c8d80de8b6572ac80a3bb6ccfe, 32,060 bytes.
