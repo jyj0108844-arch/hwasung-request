@@ -197,6 +197,7 @@ h2{font-size:15px;margin:16px 2px 6px;color:#344054;padding-left:8px;border-left
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
@@ -314,6 +315,25 @@ function initDB(){
   if(typeof firebase==="undefined"||!firebase.initializeApp){setDbState("off");return}
   try{
     if(!firebase.apps||!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  }catch(e){DB.ready=false;setDbState("off");return}
+  if(typeof firebase.auth!=="function"){startDB();return}
+  setDbState("try");
+  try{
+    firebase.auth().onAuthStateChanged(function(u){
+      if(u){startDB();return}
+      authAnon();
+    });
+  }catch(e){startDB()}
+}
+function authAnon(){
+  firebase.auth().signInAnonymously().catch(function(){
+    setDbState("off");
+    if(!authAnon._hooked){authAnon._hooked=true;window.addEventListener("online",function(){if(!DB.ready)authAnon()})}
+  });
+}
+function startDB(){
+  if(DB.ready)return;
+  try{
     DB.ts=firebase.database.ServerValue.TIMESTAMP;
     DB.ref=firebase.database().ref();
     DB.ready=true;setDbState("try");

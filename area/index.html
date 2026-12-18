@@ -415,6 +415,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="data.js"></script>
 <script>
@@ -474,11 +475,34 @@
   render();
 
   /* ── Firebase ── */
+  var dbStarted=false;
   function initDB(){
     try{
       if(!(window.firebase && firebase.initializeApp)) throw new Error("no sdk");
       if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CFG);
+    }catch(e){
+      S.dbOK=false; S.db=null; setDb("off","오프라인(내 화면만)"); return;
+    }
+    if(typeof firebase.auth!=="function"){ startDB(); return; }
+    setDb("wait","연결 중…");
+    try{
+      firebase.auth().onAuthStateChanged(function(u){
+        if(u){ startDB(); return; }
+        authAnon();
+      });
+    }catch(e){ startDB(); }
+  }
+  function authAnon(){
+    firebase.auth().signInAnonymously().catch(function(){
+      setDb("off","오프라인(내 화면만)");
+      if(!authAnon._hooked){ authAnon._hooked=true; window.addEventListener("online", function(){ if(!dbStarted) authAnon(); }); }
+    });
+  }
+  function startDB(){
+    if(dbStarted) return;
+    try{
       S.db = firebase.database().ref(NODE);
+      dbStarted=true;
       watch(NODE); watch(NODE_ALT);
       firebase.database().ref(".info/connected").on("value", function(s){
         S.dbOK=!!s.val();
