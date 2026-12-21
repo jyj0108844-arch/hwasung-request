@@ -148,6 +148,19 @@
   .sum span{font-size:12px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:#42566e}
   .sum span b{color:var(--brand)}
 
+  /* 전국 HNS 관할지점 */
+  .bline{display:flex;gap:8px;margin-top:7px;font-size:13.5px;color:#2a3a52;line-height:1.5}
+  .bline .bk{flex:none;width:58px;font-size:11.5px;font-weight:800;color:#5a6b82;background:#f2f6fb;border:1px solid #e2ebf6;border-radius:7px;padding:2px 0;text-align:center;height:fit-content;margin-top:1px}
+  .bline .bv{flex:1;min-width:0;word-break:break-word}
+  .kvitem.btel{text-decoration:none;color:#1456d8;border-color:#cfe0ff;background:#f0f6ff}
+  .copybtn{cursor:pointer;font-weight:700;color:#33465f}
+  .copybtn:active{transform:translateY(1px)}
+  .bsuggest{margin-top:26px}
+  .bsuggest .list{margin-top:0}
+  .bsep{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:13px;font-weight:800;color:#1d4ed8}
+  .bsep:after{content:"";flex:1;height:1px;background:#c9d8ec}
+  .bmore{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 2px 0;font-size:12.5px;color:#5a6b82}
+
   /* 모달 */
   .mask{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
   .mask.show{display:flex}
@@ -193,6 +206,7 @@
     </div>
     <div class="tabs" id="tabs">
       <button class="tab on" data-tab="area">🗺️ 권역 검색</button>
+      <button class="tab" data-tab="branch">🏢 관할이관지역검색<span class="n" id="nBranch"></span></button>
       <button class="tab" data-tab="partner">🤝 대체근무자(짝꿍)<span class="n" id="nPartner"></span></button>
       <button class="tab" data-tab="car">🚗 회사차량번호<span class="n" id="nCar"></span></button>
     </div>
@@ -233,8 +247,10 @@
   </div>
 
   <div class="list" id="list"></div>
+  <div class="bsuggest" id="bsuggest" style="display:none"></div>
   <div style="margin:22px 2px 0;font-size:12.5px;color:#7b8ca3;line-height:1.7">
     화성지점 내근·SM 공용 · 자료 출처: 지점 권역표(구성원 권역명 / 봉담·남양·AM / 향남·오산·병점·양산), 구성원 권역표 짝꿍(2026-12-15) · 짝꿍·차량번호는 <b>전 구성원 1인 1행</b>(중복 권역 합침)<br>
+    🏢 전국 HNS 관할지점 74개: 홈앤서비스 지점 안내(Contact) 기준 정리 데이터<br>
     <a href="../" style="color:#1456d8;font-weight:700;text-decoration:none">↔ 장비·자재 불출요청 웹앱 열기</a>
   </div>
 </main>
@@ -371,7 +387,10 @@
       <h4>🚗 3. 회사차량번호 탭</h4>
       <p><span class="kbd">🚗 회사차량번호</span> 탭을 누르면 <b>전 구성원의 회사 차량번호 리스트</b>가 나옵니다(짝꿍 탭과 같은 사람 순서·1인 1행). <b>이름</b>이나 <b>차량번호 일부</b>로 검색할 수 있고, 아직 번호를 넣지 않은 사람은 <b>미등록</b>으로 표시됩니다.</p>
 
-      <h4>🔧 4. 관리자 수정 및 실시간 공유</h4>
+      <h4>🏢 4. 관할이관지역검색 탭</h4>
+      <p>화면 위 <span class="kbd">🏢 관할이관지역검색</span> 탭에서는 전국 <b>74개 HNS 지점</b>의 <b>관할지역·지점주소·전화(Tel)·팩스(Fax)</b>를 볼 수 있습니다. 검색창에 <b>주소를 통째로 붙여넣기</b>만 하면(예: <b>경기도 화성시 봉담읍 삼천병마로 1340</b>, <b>경기도 화성시 동탄대로 181</b>, <b>서울특별시 중구 세종대로 110</b>) 그 주소를 관할하는 지점이 바로 나옵니다. 시·도 버튼으로 지역별로 걸러 볼 수 있고, 카드의 <b>Tel</b>을 누르면 전화 연결, <b>📋 주소 복사</b>로 주소를 복사할 수 있습니다. <b>🗺️ 권역 검색</b> 탭에서 검색해도 결과 아래에 관할 HNS 지점이 함께 표시됩니다.</p>
+
+      <h4>🔧 5. 관리자 수정 및 실시간 공유</h4>
       <p>오른쪽 위 <span class="kbd">관리자</span> 버튼을 누르고 <b>관리자 비밀번호</b>를 넣으면 관리자 모드가 열립니다.</p>
       <ul>
         <li><b>짝꿍·차량번호</b>: 🤝·🚗 탭의 각 줄 <b>칸에 바로 입력</b>하고 <b>엔터</b>(또는 다른 곳 누르기) → 즉시 저장. 칸을 비우면 삭제됩니다. 21명뿐 아니라 <b>전 구성원 누구나</b> 같은 방식으로 넣을 수 있습니다.</li>
@@ -383,7 +402,7 @@
         <li>되돌리려면 <b>기본값 초기화</b>(2단계 확인) — 처음 배포 때 데이터로 돌아갑니다.</li>
       </ul>
 
-      <h4>💡 5. 편하게 쓰는 팁</h4>
+      <h4>💡 6. 편하게 쓰는 팁</h4>
       <ul>
         <li>화면 위쪽 표시등이 <b>초록(실시간 공유 중)</b>이면 사무실 전체와 같은 데이터를 보고 있습니다.</li>
         <li>스마트폰 <b>홈 화면에 추가</b>해 두면 앱처럼 한 번에 열 수 있습니다.</li>
@@ -418,6 +437,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="data.js"></script>
+<script src="branches.js"></script>
 <script>
 (function(){
   "use strict";
@@ -435,13 +455,14 @@
   var PLACEHOLDER={
     area:"예) 동화리, 세교, 안녕동, 김지연, 삼봉마을, FTTX",
     partner:"예) 김동준, 임대규, 진안동",
-    car:"예) 김동준, 1234, 경기"
+    car:"예) 김동준, 1234, 경기",
+    branch:"주소를 붙여넣거나 지점·지역명을 입력하세요 (예: 경기도 화성시 봉담읍...)"
   };
   /* 구성원 1인 1행 인덱스용 상수 (첫 렌더 전에 준비) */
   var REGION_ORDER=["구성원권역","봉담","남양","향남","오산","병점·양산","기업·AM"];
   var PLACEHOLDER_NAME=/^(미지정|공동맵핑|공동매핑)$/;
 
-  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",tab:"area",
+  var S={records:[],pw:"0404",updatedAt:0,admin:false,filter:"전체",q:"",tab:"area",bsido:"전체",
     db:null,dbOK:false,local:false,src:"default",store:NODE};
   var OPEN={}; /* 펼쳐 둔 카드 */
   var RECSIG="";
@@ -450,6 +471,301 @@
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function norm(s){return String(s==null?"":s).toLowerCase().replace(/\s+/g,"")}
   function uid(){return "u"+Date.now().toString(36)+Math.floor(Math.random()*1000)}
+
+  /* ════════ 전국 HNS 관할지점 (branches.js) ════════ */
+  var SIDO_LIST=["전체","서울","경기","인천","강원","충북","충남","세종","대전","경북","경남","전남","전북","광주","대구","울산","부산","제주"];
+  var SIDO_ALIAS=[
+    ["서울특별시","서울"],["서울시","서울"],["서울","서울"],
+    ["경기도","경기"],["경기","경기"],
+    ["인천광역시","인천"],["인천시","인천"],["인천","인천"],
+    ["부산광역시","부산"],["부산시","부산"],["부산","부산"],
+    ["대구광역시","대구"],["대구시","대구"],["대구","대구"],
+    ["전남광주통합특별시","광주"],["광주광역시","광주"],["광주시","광주"],["광주","광주"],
+    ["대전광역시","대전"],["대전시","대전"],["대전","대전"],
+    ["울산광역시","울산"],["울산시","울산"],["울산","울산"],
+    ["세종특별자치시","세종"],["세종시","세종"],["세종","세종"],
+    ["강원특별자치도","강원"],["강원도","강원"],["강원","강원"],
+    ["충청북도","충북"],["충북","충북"],
+    ["충청남도","충남"],["충남","충남"],
+    ["전북특별자치도","전북"],["전라북도","전북"],["전북","전북"],
+    ["전라남도","전남"],["전남","전남"],
+    ["경상북도","경북"],["경북","경북"],
+    ["경상남도","경남"],["경남","경남"],
+    ["제주특별자치도","제주"],["제주도","제주"],["제주","제주"]
+  ].sort(function(a,b){ return b[0].length-a[0].length });
+  var ALIAS_SET={};
+  SIDO_ALIAS.forEach(function(a){ ALIAS_SET[norm(a[0])]=1 });
+  var BRIDX=null;
+
+  function branchIdx(){ if(!BRIDX) BRIDX=buildBranchIdx(); return BRIDX; }
+  /* 시·도 별칭이 문자열 맨 앞에 있는지 */
+  function sidoAtStart(s){
+    var nq=norm(s);
+    for(var i=0;i<SIDO_ALIAS.length;i++){
+      var a=SIDO_ALIAS[i][0];
+      if(nq.indexOf(a)===0) return {sido:SIDO_ALIAS[i][1], len:a.length};
+    }
+    return null;
+  }
+  /* 관할지역(area)·구시 목록에서 검색 키 추출 (시·도 접두사 제거, 시군구+동/읍/면 분리) */
+  function areaKeysFrom(text, push){
+    if(!text) return;
+    String(text).split(",").forEach(function(seg){
+      var raw=String(seg||"").trim(); if(!raw) return;
+      var isNeg=/外\s*$/.test(raw);
+      var s=raw.replace(/外\s*$/,"").replace(/일부\s*$/,"").replace(/[()（）]/g," ").replace(/\s+/g," ").trim();
+      s.split(" ").forEach(function(part){
+        var np=norm(part); if(!np) return;
+        if(ALIAS_SET[np]) return; /* 경기도·인천 같은 시·도 접두사 제거 */
+        var m=np.match(/^(.+?[시군구])(.+)$/);
+        if(m){ push(m[1]); if(!isNeg) push(m[2]); }
+        else push(np);
+      });
+    });
+  }
+  function buildBranchIdx(){
+    var src=Array.isArray(window.HNS_BRANCHES)?window.HNS_BRANCHES:[];
+    return src.map(function(b,i){
+      var keys=[], seen={};
+      function push(k){
+        k=String(k||"").trim(); if(!k || k.length<2 || seen[k]) return;
+        seen[k]=1; keys.push(k);
+      }
+      areaKeysFrom((b.gusis||[]).join(","), push);
+      areaKeysFrom(b.area||"", push);
+      var bn=norm(b.name||""), short=bn.replace(/^hns/,"");
+      return {idx:i, raw:b, id:b.id, name:b.name||"", nameN:bn, shortN:short,
+        sidos:(b.sidos||[]).slice(), keys:keys,
+        addrN:norm(b.addr||""),
+        telN:norm(b.tel||""), telD:String(b.tel||"").replace(/\D/g,""),
+        faxN:norm(b.fax||""), faxD:String(b.fax||"").replace(/\D/g,"")};
+    });
+  }
+  /* 문자열 경계 검사: 앞 글자가 한글이 아니면 단어 시작으로 본다 */
+  function boundaryHas(rawLower, w){
+    if(!w) return false;
+    var i=rawLower.indexOf(w);
+    while(i>=0){
+      var before=i>0?rawLower.charCodeAt(i-1):32;
+      var hangul=(before>=0xAC00 && before<=0xD7A3);
+      if(!hangul) return true;
+      i=rawLower.indexOf(w,i+1);
+    }
+    return false;
+  }
+  function cmpKey(key, toks, rawLower, hasSpace, qn){
+    var nk=key; if(!nk) return 0;
+    var i;
+    for(i=0;i<toks.length;i++){
+      var t=toks[i];
+      if(t===nk) return 100;
+      if(t.length>nk.length && t.indexOf(nk)===0) return 95;
+    }
+    if(boundaryHas(rawLower,nk)) return 100;
+    if(!hasSpace && qn.indexOf(nk)>-1) return 100;
+    var base=nk.replace(/[시군구]$/,"");
+    if(base!==nk && base.length>=2){
+      for(i=0;i<toks.length;i++){ if(toks[i]===base) return 70; }
+      if(boundaryHas(rawLower,base)) return 70;
+      if(!hasSpace && qn.indexOf(base)>-1) return 70;
+    }
+    return 0;
+  }
+  function branchNameScore(b, qn){
+    if(!qn) return 0;
+    if(qn===b.nameN || qn===b.shortN) return 2000;
+    if(qn.length>=3 && (b.nameN.indexOf(qn)>-1 || qn.indexOf(b.nameN)>-1)) return 900;
+    if(b.shortN.length>=3 && qn.indexOf(b.shortN)>-1) return 900;
+    if(qn.length>=2 && b.shortN.indexOf(qn)===0) return 400;
+    if(qn.length>=2 && b.shortN.indexOf(qn)>-1) return 300;
+    return 0;
+  }
+  function branchTelScore(b, raw, qn){
+    var d=String(raw||"").replace(/\D/g,"");
+    var hy=String(raw||"").indexOf("-")>-1;
+    if(d.length>=8 || (hy && d.length>=6)){
+      if(b.telD && (b.telD.indexOf(d)>-1 || d.indexOf(b.telD)>-1)) return 1500;
+      if(b.faxD && (b.faxD.indexOf(d)>-1 || d.indexOf(b.faxD)>-1)) return 1200;
+    }
+    if(qn && qn.length>=4){
+      if(b.telN && (b.telN.indexOf(qn)>-1 || qn.indexOf(b.telN)>-1)) return 1400;
+      if(b.faxN && (b.faxN.indexOf(qn)>-1 || qn.indexOf(b.faxN)>-1)) return 1100;
+    }
+    return 0;
+  }
+  function branchAddrScore(b, toks){
+    var s=0;
+    toks.forEach(function(t){
+      if(!t || t.length<2) return;
+      if(ALIAS_SET[t]) return;
+      if(/^[0-9]+$/.test(t) && t.length<3) return;
+      if(/^[0-9]+$/.test(t)){ if(b.addrN.indexOf(t)>-1) s+=15; return; }
+      if(b.addrN.indexOf(t)>-1) s+=40;
+    });
+    return s;
+  }
+  /* 시·군 내 복수 지점 분기 규칙 */
+  function findBranchRule(qn, toks){
+    var pick="", sup=[];
+    function hasQ(s){ return qn.indexOf(s)>-1; }
+    function hasTok(t){ return toks.indexOf(t)>-1; }
+    function anyTok(fn){ for(var i=0;i<toks.length;i++){ if(fn(toks[i])) return true; } return false; }
+    function cityHas(base){ return hasQ(base+"시") || hasQ(base+"군") || hasQ(base+"구") || hasTok(base); }
+    function pickRule(p,s){ pick=p; sup=s||[]; }
+
+    /* 화성시: 동탄 → 용인남부, 그 외 → 화성 */
+    if(cityHas("화성") || hasQ("화성동탄")){
+      var dt=hasQ("동탄");
+      if(!dt){
+        var dtWords=["반송동","석우동","능동","청계동","영천동","오산동","목동","산척동","신동","방교동","송동","금곡동","장지동","중동"];
+        dt=anyTok(function(t){ return dtWords.indexOf(t)>-1 || /^동탄\d*동$/.test(t); });
+      }
+      if(dt) pickRule("HNS용인남부지점",["HNS화성지점"]);
+      else pickRule("HNS화성지점",["HNS용인남부지점"]);
+    }
+    /* 안양시 */
+    else if(cityHas("안양")){
+      if(hasQ("만안구")) pickRule("HNS안양서부지점",["HNS안양동부지점"]);
+      else if(hasQ("동안구")) pickRule("HNS안양동부지점",["HNS안양서부지점"]);
+    }
+    /* 수원시 */
+    else if(cityHas("수원")){
+      if(hasQ("영통구") || hasQ("팔달구")) pickRule("HNS수원동부지점",["HNS수원서부지점"]);
+      else if(hasQ("권선구") || hasQ("장안구")) pickRule("HNS수원서부지점",["HNS수원동부지점"]);
+    }
+    /* 용인시 */
+    else if(cityHas("용인")){
+      if(hasQ("처인구")) pickRule("HNS용인남부지점",["HNS용인북부지점"]);
+      else if(hasQ("기흥구") || hasQ("수지구")) pickRule("HNS용인북부지점",["HNS용인남부지점"]);
+    }
+    /* 고양시 */
+    else if(cityHas("고양")){
+      if(hasQ("덕양구") || hasQ("일산동구")) pickRule("HNS고양남부지점",["HNS고양북부지점"]);
+      else if(hasQ("일산서구")) pickRule("HNS고양북부지점",["HNS고양남부지점"]);
+    }
+    /* 남양주시: 별내면 → 노원, 그 외 → 구리 */
+    else if(cityHas("남양주")){
+      if(hasQ("별내")) pickRule("HNS노원지점",["HNS구리지점"]);
+      else pickRule("HNS구리지점",["HNS노원지점"]);
+    }
+    /* 인천 서구: 검단 → 김포, 그 외 → 서인천 */
+    else if(hasQ("검단") || (hasQ("인천") && hasQ("서구"))){
+      var gd=hasQ("검단") || anyTok(function(t){
+        return ["당하동","원당동","마전동","불로동","대곡동","왕길동","오류동","금곡동","아라동","당하","원당","마전","불로","대곡","왕길","오류"].indexOf(t)>-1;
+      });
+      if(gd) pickRule("HNS김포지점",["HNS서인천지점"]);
+      else pickRule("HNS서인천지점",["HNS김포지점"]);
+    }
+    /* 청양군: 목면·정산면 → 세종, 그 외 → 아산 */
+    else if(cityHas("청양")){
+      if(hasQ("목면") || hasQ("정산면")) pickRule("HNS세종지점",["HNS아산지점"]);
+      else pickRule("HNS아산지점",["HNS세종지점"]);
+    }
+    /* 전주시 */
+    else if(cityHas("전주")){
+      if(hasQ("완산구")) pickRule("HNS전주서부지점",["HNS전주동부지점"]);
+      else if(hasQ("덕진구")) pickRule("HNS전주동부지점",["HNS전주서부지점"]);
+    }
+    /* 대구 달서구·달성군: 가창면 → 동대구, 그 외 달성군 → 서대구 */
+    else if(hasQ("달서구") || hasQ("달성군")){
+      if(hasQ("가창")) pickRule("HNS동대구지점",["HNS서대구지점"]);
+      else if(hasQ("달성군")) pickRule("HNS서대구지점",["HNS동대구지점"]);
+    }
+    return {pick:pick, suppress:sup};
+  }
+  /* 주소 붙여넣기·지점명·지역명·전화번호로 전국 HNS 관할지점 매칭 */
+  function matchBranches(q){
+    var idx=branchIdx();
+    var raw=String(q||"").trim();
+    if(!raw) return idx.map(function(b){ return b.raw });
+    var rawLower=raw.toLowerCase();
+    var rawLowN=norm(rawLower); /* 공백 제거(소문자) */
+    var qn=rawLowN;
+    var toks=rawLower.split(/[\s,;/]+/).map(function(t){ return norm(t) }).filter(Boolean);
+    var hasSpace=/\s/.test(raw);
+    var sd=sidoAtStart(raw);
+    var sido=sd?sd.sido:"";
+    var restQ=sd?qn.slice(sd.len):qn;
+
+    /* 시·도만 입력한 경우 해당 시·도 전체 */
+    if(sd && restQ===""){
+      return idx.filter(function(b){ return b.sidos.indexOf(sido)>-1 }).map(function(b){ return b.raw });
+    }
+
+    var rule=findBranchRule(qn,toks);
+    var pickB=null;
+    if(rule.pick){
+      for(var i=0;i<idx.length;i++){
+        if(idx[i].name===rule.pick){ pickB=idx[i]; break; }
+      }
+      if(pickB && sido && pickB.sidos.indexOf(sido)<0) pickB=null;
+      if(!pickB){ rule.pick=""; rule.suppress=[]; }
+    }
+    var supSet={};
+    rule.suppress.forEach(function(n){ supSet[n]=1 });
+
+    var out=[];
+    for(var j=0;j<idx.length;j++){
+      var b=idx[j];
+      var sidoOK=!sido || b.sidos.indexOf(sido)>-1;
+      var g=0;
+      for(var k=0;k<b.keys.length;k++){
+        var ks=cmpKey(b.keys[k],toks,rawLower,hasSpace,qn);
+        if(ks>g) g=ks;
+      }
+      var n=branchNameScore(b,qn);
+      var t=branchTelScore(b,raw,qn);
+      var a=branchAddrScore(b,toks);
+      var rd=0;
+      if(rule.pick && b.name===rule.pick) rd=1000;
+      else if(rule.pick && supSet[b.name] && n<900) rd=-1000;
+      out.push({b:b, sidoOK:sidoOK, g:g, n:n, t:t, a:a, rd:rd, score:g+n+t+a+rd});
+    }
+
+    var anyKey=false, explicit=false;
+    out.forEach(function(o){
+      if(!o.sidoOK) return;
+      if(o.g>0 || o.rd>0) anyKey=true;
+      if(o.n>=900 || o.t>0) explicit=true;
+    });
+    var res=out.filter(function(o){
+      if(!o.sidoOK) return false;
+      if(explicit) return o.n>=900 || o.t>0;
+      if(rule.pick && o.b.name===rule.pick) return true;
+      if(rule.pick && supSet[o.b.name]) return false;
+      if(anyKey) return o.g>0;
+      return o.g>0 || o.a>0 || o.n>0;
+    });
+    res.sort(function(x,y){
+      if(y.score!==x.score) return y.score-x.score;
+      return x.b.idx-y.b.idx;
+    });
+    return res.map(function(o){ return o.b.raw });
+  }
+  function branchCardHTML(b, tk){
+    tk=tk||[];
+    var sidos=(b.sidos||[]).map(function(s){ return '<span class="badge g">'+esc(s)+'</span>' }).join("");
+    var tel=b.tel?('<a class="kvitem btel" href="tel:'+esc(String(b.tel).replace(/[^0-9+]/g,""))+'">📞 Tel <b>'+hl(b.tel,tk)+'</b></a>'):"";
+    var fax=b.fax?('<span class="kvitem">📠 Fax <b>'+hl(b.fax,tk)+'</b></span>'):"";
+    var copy='<button class="kvitem copybtn" type="button" data-copy="'+esc(b.addr||"")+'">📋 주소 복사</button>';
+    return '<article class="card bcard" data-bid="'+esc(b.id||"")+'">'+
+      '<div class="hd"><span class="who">'+hl(b.name||"",tk)+'</span>'+sidos+'</div>'+
+      '<div class="bline"><span class="bk">관할지역</span><span class="bv">'+hl(b.area||"-",tk)+'</span></div>'+
+      '<div class="bline"><span class="bk">지점주소</span><span class="bv">'+hl(b.addr||"-",tk)+'</span></div>'+
+      '<div class="kv">'+tel+fax+copy+'</div>'+
+    '</article>';
+  }
+  function renderBSuggest(matches, tk, areaHasRows){
+    var el=$("bsuggest"); if(!el) return;
+    if(!matches || !matches.length){ el.innerHTML=""; el.style.display="none"; return; }
+    el.style.display="block";
+    var show=matches.slice(0,6);
+    var more=matches.length>show.length
+      ? '<div class="bmore">… 외 '+(matches.length-show.length)+'개 지점 <button class="btn sm" data-gotab="branch">🏢 관할이관지역검색 탭에서 전체 보기</button></div>'
+      : '';
+    el.innerHTML='<div class="bsep"><span>🏢 전국 HNS 관할지점 '+matches.length+'건'+(matches.length>1?" · 상위 "+show.length+"건":"")+'</span></div>'+
+      '<div class="list">'+show.map(function(b){ return branchCardHTML(b,tk) }).join("")+'</div>'+more;
+  }
 
   /* ── 데이터 정규화 (짝꿍 partner · 차량번호 vehicle 포함) ── */
   function normRecords(v){
@@ -766,7 +1082,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
       b.classList.toggle("on", b.getAttribute("data-tab")===S.tab);
     });
-    $("chips").style.display = (S.tab==="area") ? "" : "none";
+    $("chips").style.display = (S.tab==="area" || S.tab==="branch") ? "" : "none";
     $("q").placeholder = PLACEHOLDER[S.tab] || PLACEHOLDER.area;
     $("upd").textContent = S.updatedAt ? "최근 수정 "+fmtDate(S.updatedAt) : (S.src==="db"?"서버 데이터":"기본 데이터");
 
@@ -775,8 +1091,14 @@
     var dl=$("dlPeople"); if(dl) dl.innerHTML = ixp.list.map(function(p){return '<option>'+esc(p.member)+'</option>'}).join("");
     if($("nPartner")) $("nPartner").textContent = ixp.list.length;
     if($("nCar")) $("nCar").textContent = ixp.list.length;
+    if($("nBranch")) $("nBranch").textContent = branchIdx().length;
 
-    if(S.tab==="area") renderArea(); else renderPeople(S.tab);
+    if(S.tab!=="area"){
+      var bs=$("bsuggest"); if(bs){ bs.innerHTML=""; bs.style.display="none"; }
+    }
+    if(S.tab==="area") renderArea();
+    else if(S.tab==="branch") renderBranch();
+    else renderPeople(S.tab);
     RECSIG=JSON.stringify(S.records);
   }
 
@@ -801,8 +1123,10 @@
 
     var L=$("list");
     L.className="list";
+    var bsug=(tk.length && S.filter==="전체") ? matchBranches(S.q) : [];
+    renderBSuggest(bsug, tk, rows.length>0);
     if(!rows.length){
-      L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">다른 동/리 이름이나 담당자 이름으로 찾아보세요.</span></div>';
+      L.innerHTML='<div class="empty">'+(bsug.length?'화성지점 권역 담당자 검색 결과가 없습니다.<br><span style="font-size:12.5px">아래 전국 HNS 관할지점 결과를 확인하세요.</span>':'검색 결과가 없습니다.<br><span style="font-size:12.5px">다른 동/리 이름이나 담당자 이름으로 찾아보세요.</span>')+'</div>';
       return;
     }
     L.innerHTML = rows.map(function(r){
@@ -847,6 +1171,38 @@
     if(!tk.length) return true;
     var n=norm(hayArea(r));
     return tk.every(function(t){ var nt=norm(t); return nt==="" || n.indexOf(nt)>-1; });
+  }
+
+  function renderBranch(){
+    var idx=branchIdx();
+    var counts={};
+    idx.forEach(function(b){ (b.sidos||[]).forEach(function(s){ counts[s]=(counts[s]||0)+1 }) });
+    $("chips").style.display="";
+    $("chips").innerHTML=SIDO_LIST.map(function(s){
+      var n=s==="전체"?idx.length:(counts[s]||0);
+      return '<button class="chip'+(S.bsido===s?" on":"")+'" data-bs="'+esc(s)+'">'+esc(s)+'<span class="n">'+n+'</span></button>';
+    }).join("");
+
+    var tk=tokens();
+    var rows;
+    if(tk.length){
+      var m=matchBranches(S.q);
+      rows=m.filter(function(b){ return S.bsido==="전체" || (b.sidos||[]).indexOf(S.bsido)>-1 });
+    }else{
+      rows=idx.filter(function(b){ return S.bsido==="전체" || (b.sidos||[]).indexOf(S.bsido)>-1 }).map(function(b){ return b.raw });
+    }
+
+    $("sum").innerHTML='<span>전체 HNS지점 <b>'+idx.length+'</b>개</span><span>현재 표시 <b>'+rows.length+'</b>개</span>'+
+      (S.bsido!=="전체"?'<span>'+esc(S.bsido)+' <b>'+(counts[S.bsido]||0)+'</b>개</span>':'');
+    $("count").innerHTML="<b>"+rows.length+"</b>개 지점"+(tk.length?" · 검색어 <b>"+esc(S.q)+"</b>":"");
+    $("filterinfo").textContent=(S.bsido==="전체"?"전체 시·도":S.bsido)+" · 전국 HNS 관할지점";
+
+    var L=$("list"); L.className="list";
+    if(!rows.length){
+      L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">주소 일부(시·구·동)나 지점명, 전화번호로 찾아보세요.</span></div>';
+      return;
+    }
+    L.innerHTML=rows.map(function(b){ return branchCardHTML(b,tk) }).join("");
   }
 
   /* ── 짝꿍 / 차량번호 목록 (전 구성원 1인 1행) ── */
@@ -931,12 +1287,38 @@
   });
   $("clr").addEventListener("click", function(){ $("q").value=""; S.q=""; this.classList.remove("show"); $("q").focus(); render(); });
   $("chips").addEventListener("click", function(e){
+    if(S.tab==="branch"){
+      var bs=e.target.closest("[data-bs]"); if(!bs) return;
+      S.bsido=bs.getAttribute("data-bs"); render(); return;
+    }
     var b=e.target.closest("[data-rg]"); if(!b) return;
     S.filter=b.getAttribute("data-rg"); render();
   });
   $("tabs").addEventListener("click", function(e){
     var b=e.target.closest("[data-tab]"); if(!b) return;
     S.tab=b.getAttribute("data-tab"); render();
+  });
+  /* 전국 HNS 지점 카드: 주소 복사 · 탭 이동 */
+  function copyText(txt){
+    function done(ok){ toast(ok?"주소를 복사했습니다":"복사하지 못했습니다"); }
+    function fallback(){
+      try{
+        var ta=document.createElement("textarea"); ta.value=txt;
+        ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok=document.execCommand("copy"); ta.remove(); done(ok);
+      }catch(e){ done(false); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true) }, fallback);
+    }else fallback();
+  }
+  document.addEventListener("click", function(e){
+    if(!e.target || !e.target.closest) return;
+    var cp=e.target.closest("[data-copy]");
+    if(cp){ copyText(cp.getAttribute("data-copy")||""); return; }
+    var gt=e.target.closest("[data-gotab]");
+    if(gt){ S.tab=gt.getAttribute("data-gotab"); render(); }
   });
   document.addEventListener("keydown", function(e){
     if(e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }
