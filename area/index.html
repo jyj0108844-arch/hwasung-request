@@ -387,7 +387,7 @@
       <p><span class="kbd">🚗 회사차량번호</span> 탭을 누르면 <b>전 구성원의 회사 차량번호 리스트</b>가 나옵니다(짝꿍 탭과 같은 사람 순서·1인 1행). <b>이름</b>이나 <b>차량번호 일부</b>로 검색할 수 있고, 아직 번호를 넣지 않은 사람은 <b>미등록</b>으로 표시됩니다.</p>
 
       <h4>🏢 4. 관할이관지역검색 탭</h4>
-      <p>화면 위 <span class="kbd">🏢 관할이관지역검색</span> 탭에서는 전국 <b>74개 HNS 지점</b>의 <b>관할지역·지점주소·전화(Tel)·팩스(Fax)</b>를 볼 수 있습니다. 검색창에 <b>주소를 통째로 붙여넣기</b>만 하면(예: <b>경기도 화성시 봉담읍 삼천병마로 1340</b>, <b>경기도 화성시 동탄대로 181</b>, <b>서울특별시 중구 세종대로 110</b>) 그 주소를 관할하는 지점이 바로 나옵니다. 시·도 버튼으로 지역별로 걸러 볼 수 있고, 카드의 <b>Tel</b>·<b>Fax</b>는 번호가 표시되고, <b>📋 지점명 복사</b>로 지점명을 복사할 수 있습니다. <b>🗺️ 권역 검색</b> 탭에서 검색해도 결과 아래에 관할 HNS 지점이 함께 표시됩니다.</p>
+      <p>화면 위 <span class="kbd">🏢 관할이관지역검색</span> 탭에서는 전국 <b>74개 HNS 지점</b>의 <b>지점명·관할지역</b>을 볼 수 있습니다. 검색창에 <b>주소를 통째로 붙여넣기</b>만 하면(예: <b>경기도 화성시 봉담읍 삼천병마로 1340</b>, <b>경기도 화성시 동탄대로 181</b>, <b>서울특별시 중구 세종대로 110</b>) 그 주소를 관할하는 지점이 바로 나옵니다. 시·도 버튼으로 지역별로 걸러 볼 수 있고, 카드에는 <b>지점명·시·도 배지·관할지역</b>과 <b>📋 지점명 복사</b> 버튼이 표시됩니다. <b>🗺️ 권역 검색</b> 탭에서 검색해도 결과 아래에 관할 HNS 지점이 함께 표시됩니다.</p>
 
       <h4>🔧 5. 관리자 수정 및 실시간 공유</h4>
       <p>오른쪽 위 <span class="kbd">관리자</span> 버튼을 누르고 <b>관리자 비밀번호</b>를 넣으면 관리자 모드가 열립니다.</p>
@@ -534,10 +534,7 @@
       areaKeysFrom(b.area||"", push);
       var bn=norm(b.name||""), short=bn.replace(/^hns/,"");
       return {idx:i, raw:b, id:b.id, name:b.name||"", nameN:bn, shortN:short,
-        sidos:(b.sidos||[]).slice(), keys:keys,
-        addrN:norm(b.addr||""),
-        telN:norm(b.tel||""), telD:String(b.tel||"").replace(/\D/g,""),
-        faxN:norm(b.fax||""), faxD:String(b.fax||"").replace(/\D/g,"")};
+        sidos:(b.sidos||[]).slice(), keys:keys};
     });
   }
   /* 문자열 경계 검사: 앞 글자가 한글이 아니면 단어 시작으로 본다 */
@@ -578,30 +575,6 @@
     if(qn.length>=2 && b.shortN.indexOf(qn)===0) return 400;
     if(qn.length>=2 && b.shortN.indexOf(qn)>-1) return 300;
     return 0;
-  }
-  function branchTelScore(b, raw, qn){
-    var d=String(raw||"").replace(/\D/g,"");
-    var hy=String(raw||"").indexOf("-")>-1;
-    if(d.length>=8 || (hy && d.length>=6)){
-      if(b.telD && (b.telD.indexOf(d)>-1 || d.indexOf(b.telD)>-1)) return 1500;
-      if(b.faxD && (b.faxD.indexOf(d)>-1 || d.indexOf(b.faxD)>-1)) return 1200;
-    }
-    if(qn && qn.length>=4){
-      if(b.telN && (b.telN.indexOf(qn)>-1 || qn.indexOf(b.telN)>-1)) return 1400;
-      if(b.faxN && (b.faxN.indexOf(qn)>-1 || qn.indexOf(b.faxN)>-1)) return 1100;
-    }
-    return 0;
-  }
-  function branchAddrScore(b, toks){
-    var s=0;
-    toks.forEach(function(t){
-      if(!t || t.length<2) return;
-      if(ALIAS_SET[t]) return;
-      if(/^[0-9]+$/.test(t) && t.length<3) return;
-      if(/^[0-9]+$/.test(t)){ if(b.addrN.indexOf(t)>-1) s+=15; return; }
-      if(b.addrN.indexOf(t)>-1) s+=40;
-    });
-    return s;
   }
   /* 시·군 내 복수 지점 분기 규칙 */
   function findBranchRule(qn, toks){
@@ -672,7 +645,7 @@
     }
     return {pick:pick, suppress:sup};
   }
-  /* 주소 붙여넣기·지점명·지역명·전화번호로 전국 HNS 관할지점 매칭 */
+  /* 주소 붙여넣기·지점명·지역명으로 전국 HNS 관할지점 매칭 */
   function matchBranches(q){
     var idx=branchIdx();
     var raw=String(q||"").trim();
@@ -713,27 +686,25 @@
         if(ks>g) g=ks;
       }
       var n=branchNameScore(b,qn);
-      var t=branchTelScore(b,raw,qn);
-      var a=branchAddrScore(b,toks);
       var rd=0;
       if(rule.pick && b.name===rule.pick) rd=1000;
       else if(rule.pick && supSet[b.name] && n<900) rd=-1000;
-      out.push({b:b, sidoOK:sidoOK, g:g, n:n, t:t, a:a, rd:rd, score:g+n+t+a+rd});
+      out.push({b:b, sidoOK:sidoOK, g:g, n:n, rd:rd, score:g+n+rd});
     }
 
     var anyKey=false, explicit=false;
     out.forEach(function(o){
       if(!o.sidoOK) return;
       if(o.g>0 || o.rd>0) anyKey=true;
-      if(o.n>=900 || o.t>0) explicit=true;
+      if(o.n>=900) explicit=true;
     });
     var res=out.filter(function(o){
       if(!o.sidoOK) return false;
-      if(explicit) return o.n>=900 || o.t>0;
+      if(explicit) return o.n>=900;
       if(rule.pick && o.b.name===rule.pick) return true;
       if(rule.pick && supSet[o.b.name]) return false;
       if(anyKey) return o.g>0;
-      return o.g>0 || o.a>0 || o.n>0;
+      return o.g>0 || o.n>0;
     });
     res.sort(function(x,y){
       if(y.score!==x.score) return y.score-x.score;
@@ -744,14 +715,11 @@
   function branchCardHTML(b, tk){
     tk=tk||[];
     var sidos=(b.sidos||[]).map(function(s){ return '<span class="badge g">'+esc(s)+'</span>' }).join("");
-    var tel=b.tel?('<span class="kvitem">📞 Tel <b>'+hl(b.tel,tk)+'</b></span>'):"";
-    var fax=b.fax?('<span class="kvitem">📠 Fax <b>'+hl(b.fax,tk)+'</b></span>'):"";
     var copy='<button class="kvitem copybtn" type="button" data-copy="'+esc(b.name||"")+'">📋 지점명 복사</button>';
     return '<article class="card bcard" data-bid="'+esc(b.id||"")+'">'+
       '<div class="hd"><span class="who">'+hl(b.name||"",tk)+'</span>'+sidos+'</div>'+
       '<div class="bline"><span class="bk">관할지역</span><span class="bv">'+hl(b.area||"-",tk)+'</span></div>'+
-      '<div class="bline"><span class="bk">지점주소</span><span class="bv">'+hl(b.addr||"-",tk)+'</span></div>'+
-      '<div class="kv">'+tel+fax+copy+'</div>'+
+      '<div class="kv">'+copy+'</div>'+
     '</article>';
   }
   function renderBSuggest(matches, tk, areaHasRows){
@@ -1198,7 +1166,7 @@
 
     var L=$("list"); L.className="list";
     if(!rows.length){
-      L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">주소 일부(시·구·동)나 지점명, 전화번호로 찾아보세요.</span></div>';
+      L.innerHTML='<div class="empty">검색 결과가 없습니다.<br><span style="font-size:12.5px">주소 일부(시·구·동)나 지점명으로 찾아보세요.</span></div>';
       return;
     }
     L.innerHTML=rows.map(function(b){ return branchCardHTML(b,tk) }).join("");
