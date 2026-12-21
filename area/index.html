@@ -191,9 +191,33 @@
   .guide li{margin:2px 0}
   .guide .kbd{font-weight:800;background:#eef3fb;border:1px solid #dbe6f4;border-radius:6px;padding:1px 6px;font-size:12.5px}
   .guide .box{background:#f7fafe;border:1px solid #e2ebf6;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12.5px;color:#4a5d75;line-height:1.6}
+
+  /* 초기 접속 잠금 */
+  body.locked header, body.locked main{display:none !important}
+  #gate{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#eef2f7,#dbe6f5);display:none;align-items:center;justify-content:center;padding:18px}
+  body.locked #gate{display:flex}
+  .gatebox{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(15,23,42,.12);width:100%;max-width:380px;padding:26px 22px 22px;text-align:center}
+  .gatebox .glock{font-size:30px;line-height:1;margin-bottom:8px}
+  .gatebox h2{margin:0 0 5px;font-size:19px;font-weight:800;letter-spacing:-.3px}
+  .gatebox p{margin:0 0 16px;font-size:13.5px;color:var(--sub);font-weight:600}
+  .gatebox input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafd;font-size:18px;text-align:center;letter-spacing:2px;outline:none}
+  .gatebox input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(20,86,216,.10)}
+  .gatebox .btn{width:100%;margin-top:10px;padding:12px;font-size:15px}
+  .gateerr{min-height:18px;margin-top:8px;font-size:12.5px;font-weight:800;color:#b3320c}
 </style>
 </head>
-<body>
+<body class="locked">
+<!-- 초기 접속 잠금 -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gatebox">
+    <div class="glock">🔒</div>
+    <h2 id="gateTitle">화성지점 권역·담당자 검색</h2>
+    <p>접속 비밀번호를 입력하세요</p>
+    <input id="gatePw" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="off" enterkeyhint="done">
+    <button class="btn primary" id="gateGo" type="button">접속</button>
+    <div class="gateerr" id="gateErr" role="alert"></div>
+  </div>
+</div>
 <header>
   <div class="hwrap">
     <div class="top">
@@ -470,6 +494,34 @@
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function norm(s){return String(s==null?"":s).toLowerCase().replace(/\s+/g,"")}
   function uid(){return "u"+Date.now().toString(36)+Math.floor(Math.random()*1000)}
+
+  /* ── 초기 접속 잠금 (비밀번호는 S.pw — 관리자 비밀번호와 동일) ── */
+  var GATE_KEY="hwasung_area_gate_v1";
+  function gateIsOpen(){ try{ return sessionStorage.getItem(GATE_KEY)==="1" }catch(e){ return false } }
+  function unlockGate(){
+    document.body.classList.remove("locked");
+    try{ sessionStorage.setItem(GATE_KEY,"1") }catch(e){}
+    var gp=$("gatePw"); if(gp) gp.value="";
+    var ge=$("gateErr"); if(ge) ge.textContent="";
+    setTimeout(function(){ var q=$("q"); if(q) q.focus(); },60);
+  }
+  function tryGate(){
+    var v=$("gatePw").value.trim();
+    if(v && v===String(S.pw)){
+      unlockGate();
+    }else{
+      $("gateErr").textContent="비밀번호가 올바르지 않습니다";
+      $("gatePw").select();
+    }
+  }
+  function gateInit(){
+    if(gateIsOpen()){ document.body.classList.remove("locked"); return; }
+    document.body.classList.add("locked");
+    setTimeout(function(){ var gp=$("gatePw"); if(gp) gp.focus(); },80);
+  }
+  $("gateGo").addEventListener("click", tryGate);
+  $("gatePw").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); tryGate(); } });
+  gateInit();
 
   /* ════════ 전국 HNS 관할지점 (branches.js) ════════ */
   var SIDO_LIST=["전체","서울","경기","인천","강원","충북","충남","세종","대전","경북","경남","전남","전북","광주","대구","울산","부산","제주"];
@@ -1288,6 +1340,7 @@
     if(gt){ S.tab=gt.getAttribute("data-gotab"); render(); }
   });
   document.addEventListener("keydown", function(e){
+    if(document.body.classList.contains("locked")) return;
     if(e.key==="/" && document.activeElement!==$("q")){ e.preventDefault(); $("q").focus(); }
   });
 
